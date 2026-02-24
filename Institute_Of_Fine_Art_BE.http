@@ -1,0 +1,6 @@
+@Institute_Of_Fine_Art_BE_HostAddress = http://localhost:5218
+
+GET {{Institute_Of_Fine_Art_BE_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
