@@ -1,6 +1,7 @@
-
+﻿
 using Institute_Of_Fine_Art_BE.Models;
 using Microsoft.EntityFrameworkCore;
+using Institute_Of_Fine_Art_BE.Extensions;
 
 namespace Institute_Of_Fine_Art_BE
 {
@@ -9,13 +10,17 @@ namespace Institute_Of_Fine_Art_BE
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
+            // 1. CẤU HÌNH DATABASE
             builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("IOFA_Connect")));
-            // Add services to the container.
+
+            // 2. ĐĂNG KÝ CÁC MODULE CỦA 4 THÀNH VIÊN (GỌI TỪ FILE EXTENSIONS)
+            builder.Services.AddUserModule();
+            builder.Services.AddCompetitionModule();
+            builder.Services.AddEvaluationModule();
+            builder.Services.AddExhibitionModule();
 
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
