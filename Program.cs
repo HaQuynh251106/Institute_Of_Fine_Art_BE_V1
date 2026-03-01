@@ -1,7 +1,10 @@
-﻿
+﻿using Institute_Of_Fine_Art_BE.Extensions;
 using Institute_Of_Fine_Art_BE.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Institute_Of_Fine_Art_BE.Extensions;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using System.Text;
 
 namespace Institute_Of_Fine_Art_BE
 {
@@ -10,11 +13,13 @@ namespace Institute_Of_Fine_Art_BE
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            // 1. CẤU HÌNH DATABASE
-            builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("IOFA_Connect")));
 
-            // 2. ĐĂNG KÝ CÁC MODULE CỦA 4 THÀNH VIÊN (GỌI TỪ FILE EXTENSIONS)
+            // ================= DATABASE =================
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("IOFA_Connect")));
+
+            // ================= MODULE =================
             builder.Services.AddUserModule();
             builder.Services.AddCompetitionModule();
             builder.Services.AddEvaluationModule();
@@ -22,11 +27,56 @@ namespace Institute_Of_Fine_Art_BE
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+
+            // ================= JWT AUTH =================
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes("THIS_IS_SUPER_SECRET_KEY_FOR_JWT_2026!!"))
+                    };
+                });
+
+            builder.Services.AddAuthorization();
+
+            // ================= SWAGGER + AUTHORIZE BUTTON =================
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Nhập: Bearer {your JWT token}"
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        new string[] {}
+                    }
+                });
+            });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // ================= PIPELINE =================
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -35,8 +85,8 @@ namespace Institute_Of_Fine_Art_BE
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();  // PHẢI ĐẶT TRƯỚC
             app.UseAuthorization();
-
 
             app.MapControllers();
 

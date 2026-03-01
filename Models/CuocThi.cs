@@ -29,3 +29,6 @@ public partial class CuocThi
 
     public virtual ICollection<HoiDongChamThi> HoiDongChamThis { get; set; } = new List<HoiDongChamThi>();
 }
+
+// jdsjfsdhfjkdhsfsjsd
+
