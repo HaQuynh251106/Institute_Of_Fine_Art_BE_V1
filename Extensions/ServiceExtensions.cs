@@ -1,5 +1,15 @@
 ﻿// File: Extensions/ServiceExtensions.cs
 using Institute_Of_Fine_Art_BE.Repositories;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
+using Institute_Of_Fine_Art_BE.Services.AuthService;
+=======
+using Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo;
+using Institute_Of_Fine_Art_BE.Services.FileService;
+>>>>>>> master
+>>>>>>> master
 // Nhớ using các thư mục chứa Repository và Service của dự án vào đây
 
 namespace Institute_Of_Fine_Art_BE.Extensions
@@ -16,6 +26,14 @@ namespace Institute_Of_Fine_Art_BE.Extensions
             // Ví dụ:
             // services.AddScoped<IUserRepository, UserRepository>();
             // services.AddScoped<ITokenService, TokenService>();
+<<<<<<< HEAD
+=======
+        
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IUserService, UserService>();
+>>>>>>> master
         }
 
         // ==========================================
@@ -28,6 +46,13 @@ namespace Institute_Of_Fine_Art_BE.Extensions
             // services.AddScoped<ICompetitionRepository, CompetitionRepository>();
             // services.AddScoped<ISubmissionRepository, SubmissionRepository>();
             // services.AddScoped<IFileService, FileService>();
+<<<<<<< HEAD
+=======
+            services.AddScoped<ICompetitionRepository, CompetitionRepository>();
+            services.AddScoped<IFileService, FileService>();
+            services.AddScoped<ISubmissionRepository, SubmissionRepository>();
+
+>>>>>>> master
         }
 
         // ==========================================
