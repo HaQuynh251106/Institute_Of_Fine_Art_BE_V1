@@ -1,6 +1,7 @@
-
-using Institute_Of_Fine_Art_BE.Models;
+﻿using Institute_Of_Fine_Art_BE.Models;
 using Microsoft.EntityFrameworkCore;
+using Institute_Of_Fine_Art_BE.Repositories;
+using Institute_Of_Fine_Art_BE.Services;
 
 namespace Institute_Of_Fine_Art_BE
 {
@@ -10,18 +11,37 @@ namespace Institute_Of_Fine_Art_BE
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // ================= CORS =================
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll",
+                    policy =>
+                    {
+                        policy.AllowAnyOrigin()
+                              .AllowAnyMethod()
+                              .AllowAnyHeader();
+                    });
+            });
+
+            // ================= Database =================
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("IOFA_Connect")));
-            // Add services to the container.
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("IOFA_Connect")
+                )
+            );
+
+            // ================= Services =================
+            builder.Services.AddScoped<IEvaluationRepository, EvaluationRepository>();
+            builder.Services.AddScoped<IEvaluationService, EvaluationService>();
 
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // ================= Middleware =================
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -30,8 +50,10 @@ namespace Institute_Of_Fine_Art_BE
 
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            // 🔥 QUAN TRỌNG: bật CORS
+            app.UseCors("AllowAll");
 
+            app.UseAuthorization();
 
             app.MapControllers();
 
