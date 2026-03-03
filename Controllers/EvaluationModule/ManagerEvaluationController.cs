@@ -1,0 +1,45 @@
+﻿using Institute_Of_Fine_Art_BE.Repositories.EvaluationRepo;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
+{
+    [Route("api/manager/evaluations")]
+    [ApiController]
+    // [Authorize(Roles = "Manager")] // Tương lai có thể bật bảo mật lên
+    public class ManagerEvaluationController : ControllerBase
+    {
+        private readonly IEvaluationRepository _repo;
+
+        public ManagerEvaluationController(IEvaluationRepository repo)
+        {
+            _repo = repo;
+        }
+
+        // API GET: Xem bảng xếp hạng của một cuộc thi
+        [HttpGet("contests/{contestId}/results")]
+        public async Task<IActionResult> GetContestRanking(int contestId)
+        {
+            var ranking = await _repo.GetContestResultsAsync(contestId);
+
+            if (ranking == null || !ranking.Any())
+            {
+                return Ok(new { message = "Cuộc thi này chưa có bài nộp hoặc chưa được chấm điểm." });
+            }
+
+            return Ok(ranking);
+        }
+        // API POST: Chốt sổ và tự động trao giải cho cuộc thi
+        [HttpPost("contests/{contestId}/award-prizes")]
+        public async Task<IActionResult> AutoAwardPrizes(int contestId)
+        {
+            var errorMessage = await _repo.AwardPrizesAsync(contestId);
+
+            if (errorMessage != null)
+            {
+                return BadRequest(new { message = errorMessage });
+            }
+
+            return Ok(new { message = "Chúc mừng! Hệ thống đã tự động trao giải thành công cho các học viên xuất sắc nhất." });
+        }
+    }
+}

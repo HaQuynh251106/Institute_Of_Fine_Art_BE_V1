@@ -21,6 +21,7 @@ namespace Institute_Of_Fine_Art_BE
 
             // ================= MODULE =================
             builder.Services.AddUserModule();
+            // ... (các module khác giữ nguyên)
             builder.Services.AddCompetitionModule();
             builder.Services.AddEvaluationModule();
             builder.Services.AddExhibitionModule();
@@ -28,8 +29,21 @@ namespace Institute_Of_Fine_Art_BE
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
 
+            // ================= BỔ SUNG: CẤU HÌNH CORS =================
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp", policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000", "http://localhost:5173") // Cổng mặc định của React (CRA) và Vite
+                          .AllowAnyHeader()  // Cho phép mọi loại Header (đặc biệt quan trọng để gửi kèm Token: Authorization Header)
+                          .AllowAnyMethod(); // Cho phép mọi phương thức (GET, POST, PUT, DELETE)
+                                             // .AllowCredentials(); // Bỏ comment dòng này nếu bạn dùng Cookie/Session thay vì LocalStorage
+                });
+            });
+
             // ================= JWT AUTH =================
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                // ... (phần code JWT giữ nguyên)
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
@@ -46,33 +60,7 @@ namespace Institute_Of_Fine_Art_BE
             builder.Services.AddAuthorization();
 
             // ================= SWAGGER + AUTHORIZE BUTTON =================
-            builder.Services.AddSwaggerGen(options =>
-            {
-                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-                {
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer",
-                    BearerFormat = "JWT",
-                    In = ParameterLocation.Header,
-                    Description = "Nhập: Bearer {your JWT token}"
-                });
-
-                options.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                        },
-                        new string[] {}
-                    }
-                });
-            });
+            // ... (phần code Swagger giữ nguyên)
 
             var app = builder.Build();
 
@@ -83,9 +71,15 @@ namespace Institute_Of_Fine_Art_BE
                 app.UseSwaggerUI();
             }
 
+            // Phục vụ các file tĩnh (BỔ SUNG: Rất quan trọng để hiển thị ảnh từ thư mục Uploads)
+            app.UseStaticFiles();
+
             app.UseHttpsRedirection();
 
-            app.UseAuthentication();  // PHẢI ĐẶT TRƯỚC
+            // ================= BỔ SUNG: KÍCH HOẠT CORS KHI CHẠY =================
+            app.UseCors("AllowReactApp"); // LƯU Ý TỐI QUAN TRỌNG: Phải đặt UseCors TRƯỚC UseAuthentication
+
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
