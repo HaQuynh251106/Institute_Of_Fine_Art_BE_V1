@@ -1,5 +1,7 @@
 ﻿// File: Extensions/ServiceExtensions.cs
 using Institute_Of_Fine_Art_BE.Repositories;
+using Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo;
+using Institute_Of_Fine_Art_BE.Services;
 // Nhớ using các thư mục chứa Repository và Service của dự án vào đây
 
 namespace Institute_Of_Fine_Art_BE.Extensions
@@ -46,6 +48,12 @@ namespace Institute_Of_Fine_Art_BE.Extensions
         // ==========================================
         public static void AddExhibitionModule(this IServiceCollection services)
         {
+
+            services.AddScoped<IExhibitionRepository, ExhibitionRepository>();
+            services.AddScoped<ISalesRepository, SalesRepository>();
+            services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<ITacPhamTrienLamRepository, TacPhamTrienLamRepository>();
+            services.AddScoped<ITrienLamRepository, TrienLamRepository>();
             // Thành viên 4 đăng ký liên quan đến triển lãm, khách hàng, email
             // Ví dụ:
             // services.AddScoped<IExhibitionRepository, ExhibitionRepository>();
