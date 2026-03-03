@@ -18,7 +18,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<CuocThi> CuocThis { get; set; }
 
-    public virtual DbSet<DanhGium> DanhGia { get; set; }
+    public virtual DbSet<DanhGia> DanhGia { get; set; }
 
     public virtual DbSet<DanhMucGiaiThuong> DanhMucGiaiThuongs { get; set; }
 
@@ -81,7 +81,7 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("FK__CuocThi__Created__1FCDBCEB");
         });
 
-        modelBuilder.Entity<DanhGium>(entity =>
+        modelBuilder.Entity<DanhGia>(entity =>
         {
             entity.HasKey(e => e.EvaluationId).HasName("PK__DanhGia__36AE68F3BA9EFEF5");
 

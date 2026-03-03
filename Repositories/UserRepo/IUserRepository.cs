@@ -18,5 +18,8 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
         Task<HoSoHocVien?> GetStudentById(int id);
         Task AddStudent(TaiKhoan tk, HoSoHocVien hv);
         Task DeleteStudent(int id);
+
+        Task<HoSoHocVien?> GetStudentByEmailAsync(string email);
+        Task<HoSoNhanVien?> GetStaffByEmailAsync(string email);
     }
 }

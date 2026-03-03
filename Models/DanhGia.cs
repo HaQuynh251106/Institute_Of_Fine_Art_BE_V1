@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Institute_Of_Fine_Art_BE.Models;
 
-public partial class DanhGium
+public partial class DanhGia
 {
     public int EvaluationId { get; set; }
 
