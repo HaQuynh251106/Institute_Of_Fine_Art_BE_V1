@@ -14,19 +14,6 @@ namespace Institute_Of_Fine_Art_BE
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // ================= CORS =================
-            builder.Services.AddCors(options =>
-            {
-                options.AddPolicy("AllowAll",
-                    policy =>
-                    {
-                        policy.AllowAnyOrigin()
-                              .AllowAnyMethod()
-                              .AllowAnyHeader();
-                    });
-            });
-
-
             // ================= DATABASE =================
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(
@@ -97,7 +84,6 @@ namespace Institute_Of_Fine_Art_BE
             }
 
             app.UseHttpsRedirection();
-            app.UseCors("AllowAll");
 
             app.UseAuthentication();  // PHẢI ĐẶT TRƯỚC
             app.UseAuthorization();
