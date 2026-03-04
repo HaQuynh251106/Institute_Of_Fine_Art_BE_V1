@@ -49,5 +49,36 @@ namespace Institute_Of_Fine_Art_BE.Services.AuthService
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+        // Trong file AuthService.cs, thêm vào class AuthService:
+        public async Task<object?> GetProfileAsync(string username)
+        {
+            // Tìm tài khoản dựa trên Username
+            var user = await _repo.GetByUsernameAsync(username);
+            if (user == null) return null;
+
+            // Tùy theo Role mà lấy thông tin từ bảng tương ứng (Giả sử Role 3 là Student, còn lại là Staff/Admin)
+            if (user.RoleId == 3) // Hoặc kiểm tra user.Role.RoleName == "Student"
+            {
+                var student = await _repo.GetStudentByEmailAsync(user.Username); // Giả sử Username là Email
+                return new
+                {
+                    Id = student?.StudentId,
+                    FullName = student?.FullName,
+                    Email = student?.Email,
+                    Role = "Student"
+                };
+            }
+            else
+            {
+                var staff = await _repo.GetStaffByEmailAsync(user.Username); // Giả sử Username là Email
+                return new
+                {
+                    Id = staff?.StaffId,
+                    FullName = staff?.FullName,
+                    Email = staff?.Email,
+                    Role = user.Role?.RoleName
+                };
+            }
+        }
     }
 }

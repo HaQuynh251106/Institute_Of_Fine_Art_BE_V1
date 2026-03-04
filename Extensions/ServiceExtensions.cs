@@ -1,12 +1,13 @@
 ﻿// File: Extensions/ServiceExtensions.cs
 using Institute_Of_Fine_Art_BE.Repositories;
-<<<<<<< HEAD
-using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
-using Institute_Of_Fine_Art_BE.Services.AuthService;
-=======
 using Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo;
+using Institute_Of_Fine_Art_BE.Repositories.EvaluationRepo;
+using Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo;
+using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
+using Institute_Of_Fine_Art_BE.Services;
+using Institute_Of_Fine_Art_BE.Services.AuthService;
 using Institute_Of_Fine_Art_BE.Services.FileService;
->>>>>>> master
+
 // Nhớ using các thư mục chứa Repository và Service của dự án vào đây
 
 namespace Institute_Of_Fine_Art_BE.Extensions
@@ -51,10 +52,7 @@ namespace Institute_Of_Fine_Art_BE.Extensions
         // ==========================================
         public static void AddEvaluationModule(this IServiceCollection services)
         {
-            // Thành viên 3 đăng ký các interface liên quan đến chấm điểm, giải thưởng
-            // Ví dụ:
-            // services.AddScoped<IEvaluationRepository, EvaluationRepository>();
-            // services.AddScoped<IAwardRepository, AwardRepository>();
+            services.AddScoped<IEvaluationRepository, EvaluationRepository>();
         }
 
         // ==========================================
@@ -62,11 +60,12 @@ namespace Institute_Of_Fine_Art_BE.Extensions
         // ==========================================
         public static void AddExhibitionModule(this IServiceCollection services)
         {
+
+            services.AddScoped<IExhibitionRepository, ExhibitionRepository>();
+            services.AddScoped<ISalesRepository, SalesRepository>();
+            services.AddScoped<IEmailService, EmailService>();
             // Thành viên 4 đăng ký liên quan đến triển lãm, khách hàng, email
-            // Ví dụ:
-            // services.AddScoped<IExhibitionRepository, ExhibitionRepository>();
-            // services.AddScoped<ISalesRepository, SalesRepository>();
-            // services.AddScoped<IEmailService, EmailService>();
+            
         }
     }
 }

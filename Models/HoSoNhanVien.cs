@@ -27,7 +27,7 @@ public partial class HoSoNhanVien
 
     public virtual ICollection<CuocThi> CuocThis { get; set; } = new List<CuocThi>();
 
-    public virtual ICollection<DanhGium> DanhGia { get; set; } = new List<DanhGium>();
+    public virtual ICollection<DanhGia> DanhGia { get; set; } = new List<DanhGia>();
 
     public virtual ICollection<HoiDongChamThi> HoiDongChamThis { get; set; } = new List<HoiDongChamThi>();
 
