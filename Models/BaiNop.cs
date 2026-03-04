@@ -16,8 +16,9 @@ public partial class BaiNop
 
     public virtual CuocThi? Contest { get; set; }
 
-    // SỬA Ở ĐÂY
-    public virtual ICollection<DanhGia> DanhGias { get; set; } = new List<DanhGia>();
+
+    public virtual ICollection<DanhGia> DanhGia { get; set; } = new List<DanhGia>();
+
 
     public virtual HoSoHocVien? Student { get; set; }
     public virtual TacPhamTrienLam? TacPhamTrienLam { get; set; }

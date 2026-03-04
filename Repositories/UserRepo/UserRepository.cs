@@ -73,5 +73,19 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
                 .Include(x => x.Role)   // 🔥 BẮT BUỘC
                 .FirstOrDefaultAsync(x => x.Username == username);
         }
+
+        public async Task<HoSoHocVien?> GetStudentByEmailAsync(string email)
+        {
+            // Truy vấn bảng HoSoHocViens tìm dòng có Email trùng khớp
+            return await _context.HoSoHocViens
+                                 .FirstOrDefaultAsync(h => h.Email == email);
+        }
+
+        public async Task<HoSoNhanVien?> GetStaffByEmailAsync(string email)
+        {
+            // Truy vấn bảng HoSoNhanViens tìm dòng có Email trùng khớp
+            return await _context.HoSoNhanViens
+                                 .FirstOrDefaultAsync(n => n.Email == email);
+        }
     }
 }

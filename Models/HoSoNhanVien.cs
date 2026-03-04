@@ -16,8 +16,9 @@ public partial class HoSoNhanVien
 
     public virtual ICollection<CuocThi> CuocThis { get; set; } = new List<CuocThi>();
 
-    // SỬA Ở ĐÂY
-    public virtual ICollection<DanhGia> DanhGias { get; set; } = new List<DanhGia>();
+
+    public virtual ICollection<DanhGia> DanhGia { get; set; } = new List<DanhGia>();
+
 
     public virtual ICollection<HoiDongChamThi> HoiDongChamThis { get; set; } = new List<HoiDongChamThi>();
 

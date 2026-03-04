@@ -1,22 +1,30 @@
-﻿using System.ComponentModel.DataAnnotations;
 
-public class DanhGia
+﻿using System;
+using System.Collections.Generic;
+
+namespace Institute_Of_Fine_Art_BE.Models;
+
+public partial class DanhGia
 {
-    [Key]
-    public int Id { get; set; }
+    public int EvaluationId { get; set; }
 
-    public int SubmissionId { get; set; }
-    public int StaffId { get; set; }
+    public int? SubmissionId { get; set; }
 
-    public double BestPoint { get; set; }
-    public double GoodPoint { get; set; }
-    public double PositivePoint { get; set; }
-    public double NegativePoint { get; set; }
+    public int? StaffId { get; set; }
 
-    public string? Comment { get; set; }
+    public decimal? Score { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+    public string? Mark { get; set; }
 
-    public virtual BaiNop Submission { get; set; } = null!;
-    public virtual HoSoNhanVien Staff { get; set; } = null!;
+    public string? PositiveRemark { get; set; }
+
+    public string? NegativeRemark { get; set; }
+
+    public string? AreasOfImprovement { get; set; }
+
+    public DateTime? EvaluationDate { get; set; }
+
+    public virtual HoSoNhanVien? Staff { get; set; }
+
+    public virtual BaiNop? Submission { get; set; }
 }

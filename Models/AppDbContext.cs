@@ -18,7 +18,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<CuocThi> CuocThis { get; set; }
 
-    public virtual DbSet<DanhGia> DanhGias { get; set; }
+    public virtual DbSet<DanhGia> DanhGia { get; set; }
 
     public virtual DbSet<DanhMucGiaiThuong> DanhMucGiaiThuongs { get; set; }
 
@@ -83,40 +83,24 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<DanhGia>(entity =>
         {
-            entity.HasKey(e => e.Id);
+        entity.HasKey(e => e.EvaluationId).HasName("PK__DanhGia__36AE68F3BA9EFEF5");
+            entity.HasIndex(e => new { e.SubmissionId, e.StaffId }, "UQ_GiaoVien_ChamDiem_1Lan").IsUnique();
 
-            entity.HasIndex(e => new { e.SubmissionId, e.StaffId })
-                  .IsUnique();
+            entity.Property(e => e.EvaluationDate)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Mark).HasMaxLength(50);
+            entity.Property(e => e.Score).HasColumnType("decimal(5, 2)");
 
-            entity.Property(e => e.BestPoint)
-                  .HasColumnType("float");
+            entity.HasOne(d => d.Staff).WithMany(p => p.DanhGia)
+                .HasForeignKey(d => d.StaffId)
+                .HasConstraintName("FK__DanhGia__StaffId__31EC6D26");
 
-            entity.Property(e => e.GoodPoint)
-                  .HasColumnType("float");
-
-            entity.Property(e => e.PositivePoint)
-                  .HasColumnType("float");
-
-            entity.Property(e => e.NegativePoint)
-                  .HasColumnType("float");
-
-            entity.Property(e => e.Comment)
-                  .HasMaxLength(500);
-
-            entity.Property(e => e.CreatedAt)
-                  .HasDefaultValueSql("(getdate())")
-                  .HasColumnType("datetime");
-
-            entity.HasOne(d => d.Submission)
-                  .WithMany(p => p.DanhGias)
-                  .HasForeignKey(d => d.SubmissionId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(d => d.Staff)
-                  .WithMany(p => p.DanhGias)
-                  .HasForeignKey(d => d.StaffId)
-                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(d => d.Submission).WithMany(p => p.DanhGia)
+                .HasForeignKey(d => d.SubmissionId)
+                .HasConstraintName("FK__DanhGia__Submiss__30F848ED");
         });
+
         modelBuilder.Entity<DanhMucGiaiThuong>(entity =>
         {
             entity.HasKey(e => e.PrizeId).HasName("PK__DanhMucG__5C36F4DB7B72AFC1");
@@ -152,24 +136,24 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<GiaoDichBanHang>(entity =>
         {
-            entity.HasKey(e => e.SaleId).HasName("PK__GiaoDich__1EE3C3FF7F77CF21");
+        entity.HasKey(e => e.SaleId).HasName("PK__GiaoDich__1EE3C3FF7F77CF21");
 
-            entity.ToTable("GiaoDichBanHang");
+        entity.ToTable("GiaoDichBanHang");
 
-            entity.HasIndex(e => e.ExhibitionSubmissionId, "UQ__GiaoDich__2CB9B456A6ADB00C").IsUnique();
+        entity.HasIndex(e => e.ExhibitionSubmissionId, "UQ__GiaoDich__2CB9B456A6ADB00C").IsUnique();
 
-            entity.Property(e => e.SaleDate)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
-            entity.Property(e => e.SalePrice).HasColumnType("decimal(18, 2)");
+        entity.Property(e => e.SaleDate)
+            .HasDefaultValueSql("(getdate())")
+            .HasColumnType("datetime");
+        entity.Property(e => e.SalePrice).HasColumnType("decimal(18, 2)");
 
-            entity.HasOne(d => d.Customer).WithMany(p => p.GiaoDichBanHangs)
-                .HasForeignKey(d => d.CustomerId)
-                .HasConstraintName("FK__GiaoDichB__Custo__46E78A0C");
+        entity.HasOne(d => d.Customer).WithMany(p => p.GiaoDichBanHangs)
+            .HasForeignKey(d => d.CustomerId)
+            .HasConstraintName("FK__GiaoDichB__Custo__46E78A0C");
 
-            entity.HasOne(d => d.ExhibitionSubmission).WithOne(p => p.GiaoDichBanHang)
-                .HasForeignKey<GiaoDichBanHang>(d => d.ExhibitionSubmissionId)
-                .HasConstraintName("FK__GiaoDichB__Exhib__45F365D3");
+        entity.HasOne(d => d.ExhibitionSubmission).WithOne(p => p.GiaoDichBanHang)
+            .HasForeignKey<GiaoDichBanHang>(d => d.ExhibitionSubmissionId)
+            .HasConstraintName("FK__GiaoDichB__Exhib__45F365D3");
         });
 
         modelBuilder.Entity<HoSoHocVien>(entity =>
@@ -241,12 +225,12 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<KhachHang>(entity =>
         {
-            entity.HasKey(e => e.CustomerId).HasName("PK__KhachHan__A4AE64D8EAB65998");
+        entity.HasKey(e => e.CustomerId).HasName("PK__KhachHan__A4AE64D8EAB65998");
 
-            entity.ToTable("KhachHang");
+        entity.ToTable("KhachHang");
 
-            entity.Property(e => e.Email)
-                .HasMaxLength(100)
+        entity.Property(e => e.Email)
+            .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.FullName).HasMaxLength(100);
             entity.Property(e => e.Phone)
