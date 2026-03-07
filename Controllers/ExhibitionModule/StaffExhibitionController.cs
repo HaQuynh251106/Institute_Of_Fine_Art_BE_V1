@@ -1,14 +1,15 @@
 ﻿using Institute_Of_Fine_Art_BE.DTOs.ExhibitionDTOs;
 using Institute_Of_Fine_Art_BE.Models;
 using Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 {
     [Route("api/staff/exhibitions")]
     [ApiController]
-    // Sau này ghép code với Thành viên 1, bạn sẽ mở comment dòng dưới này ra để bảo mật bằng Token
-    // [Authorize(Roles = "Staff")] 
+
+    [Authorize(Roles = "Staff")]
     public class StaffExhibitionController : ControllerBase
     {
         private readonly IExhibitionRepository _repo;

@@ -1,22 +1,37 @@
-﻿using Institute_Of_Fine_Art_BE.DTOs.CompetitionDTOs;
+﻿using System.Security.Claims; // Bổ sung để đọc Token
+using Institute_Of_Fine_Art_BE.DTOs.CompetitionDTOs;
 using Institute_Of_Fine_Art_BE.Models;
 using Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo;
-using Microsoft.AspNetCore.Authorization; // Bổ sung thư viện
+using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 {
     [Route("api/staff/competitions")]
     [ApiController]
-    // BẢO MẬT: Chấp nhận cả Staff và Manager (hoặc Admin) thao tác
-    [Authorize(Roles = "Staff,Manager,Admin")]
+    [Authorize(Roles = "Staff,Manager,Administrator")]
     public class StaffCompetitionController : ControllerBase
     {
         private readonly ICompetitionRepository _repo;
+        private readonly IUserRepository _userRepo; // Tiêm thêm UserRepository
 
-        public StaffCompetitionController(ICompetitionRepository repo)
+        public StaffCompetitionController(ICompetitionRepository repo, IUserRepository userRepo)
         {
             _repo = repo;
+            _userRepo = userRepo;
+        }
+
+        // BỔ SUNG: Hàm lấy ID của Staff/Manager đang đăng nhập từ Token
+        private async Task<int?> GetCurrentStaffIdAsync()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                return null;
+            }
+
+            return await _userRepo.GetStaffIdByUserIdAsync(userId);
         }
 
         [HttpGet]
@@ -29,9 +44,16 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         [HttpPost]
         public async Task<IActionResult> CreateCompetition([FromBody] CompetitionCreateDTO dto)
         {
+            // 1. Lấy thông tin người đang tạo cuộc thi
+            var staffId = await GetCurrentStaffIdAsync();
+            if (staffId == null)
+            {
+                return Unauthorized(new { message = "Không xác định được danh tính nhân viên thao tác." });
+            }
+
             if (dto.EndDate <= dto.StartDate)
             {
-                return BadRequest("Ngày kết thúc phải lớn hơn ngày bắt đầu.");
+                return BadRequest(new { message = "Ngày kết thúc phải lớn hơn ngày bắt đầu." });
             }
 
             var newContest = new CuocThi
@@ -41,9 +63,8 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
                 StartDate = dto.StartDate,
                 EndDate = dto.EndDate,
                 Conditions = dto.Conditions,
-                PrizeDescription = dto.PrizeDescription
-                // Gợi ý: Nếu bảng CuocThi có cột "CreatedBy", bạn có thể gọi hàm GetCurrentStaffIdAsync() 
-                // giống hệt bên ExaminerController để lưu lại ai là người tạo cuộc thi này.
+                PrizeDescription = dto.PrizeDescription,
+                CreatedByStaffId = staffId.Value // ĐÃ SỬA: Gắn ID người tạo vào đây
             };
 
             var result = await _repo.CreateCompetitionAsync(newContest);
@@ -54,11 +75,11 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         public async Task<IActionResult> UpdateCompetition(int id, [FromBody] CompetitionCreateDTO dto)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);
-            if (existingContest == null) return NotFound("Không tìm thấy cuộc thi.");
+            if (existingContest == null) return NotFound(new { message = "Không tìm thấy cuộc thi." });
 
             if (dto.EndDate <= dto.StartDate)
             {
-                return BadRequest("Ngày kết thúc phải lớn hơn ngày bắt đầu.");
+                return BadRequest(new { message = "Ngày kết thúc phải lớn hơn ngày bắt đầu." });
             }
 
             existingContest.ContestName = dto.ContestName;
@@ -76,11 +97,11 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         public async Task<IActionResult> DeleteCompetition(int id)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);
-            if (existingContest == null) return NotFound("Không tìm thấy cuộc thi.");
+            if (existingContest == null) return NotFound(new { message = "Không tìm thấy cuộc thi." });
 
             if (existingContest.BaiNops != null && existingContest.BaiNops.Any())
             {
-                return BadRequest("Không thể xóa! Cuộc thi này đã có sinh viên nộp bài dự thi.");
+                return BadRequest(new { message = "Không thể xóa! Cuộc thi này đã có sinh viên nộp bài dự thi." });
             }
 
             await _repo.DeleteCompetitionAsync(existingContest);

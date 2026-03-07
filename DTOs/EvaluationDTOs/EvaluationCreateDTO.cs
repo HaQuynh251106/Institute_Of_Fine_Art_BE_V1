@@ -18,5 +18,6 @@ namespace Institute_Of_Fine_Art_BE.DTOs.EvaluationDTOs
         public string? NegativeRemark { get; set; }
 
         public string? AreasOfImprovement { get; set; }
+        public int? StaffId { get; internal set; }
     }
 }

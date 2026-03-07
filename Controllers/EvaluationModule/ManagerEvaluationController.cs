@@ -1,11 +1,13 @@
 ﻿using Institute_Of_Fine_Art_BE.Repositories.EvaluationRepo;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
 {
     [Route("api/manager/evaluations")]
     [ApiController]
-    // [Authorize(Roles = "Manager")] // Tương lai có thể bật bảo mật lên
+    [Authorize(Roles = "Manager")]
+
     public class ManagerEvaluationController : ControllerBase
     {
         private readonly IEvaluationRepository _repo;
