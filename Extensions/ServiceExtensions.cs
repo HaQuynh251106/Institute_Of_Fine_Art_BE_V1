@@ -20,15 +20,8 @@ namespace Institute_Of_Fine_Art_BE.Extensions
         // ==========================================
         public static void AddUserModule(this IServiceCollection services)
         {
-            // Thành viên 1 tự thêm các Interface và Repository của mình vào đây
-            // Ví dụ:
-            // services.AddScoped<IUserRepository, UserRepository>();
-            // services.AddScoped<ITokenService, TokenService>();
-        
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IAuthService, AuthService>();
-            services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<IUserService, UserService>();
         }
 
         // ==========================================
@@ -44,6 +37,7 @@ namespace Institute_Of_Fine_Art_BE.Extensions
             services.AddScoped<ICompetitionRepository, CompetitionRepository>();
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<ISubmissionRepository, SubmissionRepository>();
+           
 
         }
 

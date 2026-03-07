@@ -1,52 +1,52 @@
-﻿using Institute_Of_Fine_Art_BE.DTOs.UserDTOs;
-using Institute_Of_Fine_Art_BE.Services.AuthService;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using Institute_Of_Fine_Art_BE.DTOs.UserDTOs;
+using Institute_Of_Fine_Art_BE.Services.AuthService;
+using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
 {
+    [Route("api/[controller]")]
     [ApiController]
-    [Route("api/auth")]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
 
-        public AuthController(IAuthService authService)
+        private readonly IUserRepository _userRepo;
+
+        public AuthController(IAuthService authService, IUserRepository userRepo)
         {
             _authService = authService;
+            _userRepo = userRepo;
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDTO dto)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            var token = await _authService.Login(dto);
+            var token = await _authService.AuthenticateAsync(request.Username, request.Password);
 
             if (token == null)
-                return Unauthorized("Sai tài khoản hoặc mật khẩu");
+            {
+                return Unauthorized(new { message = "Sai tài khoản hoặc mật khẩu!" });
+            }
 
-            return Ok(new { Token = token });
+            return Ok(new LoginResponseDto
+            {
+                Token = token,
+                Role = "Student" // Trong đồ án thực tế bạn parse Role từ DB ra nhé
+            });
         }
-        [HttpGet("me")]
-        [Authorize] // Yêu cầu phải có Token hợp lệ
-        public async Task<IActionResult> GetProfile()
+
+        [HttpPut("reset-password")]
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> ResetPassword([FromBody] ChangePasswordRequestDto request)
         {
-            // Trích xuất Username từ Token đang gửi lên
-            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            // 3. Giờ thì biến _userRepo đã sẵn sàng để gọi hàm ChangePasswordAsync
+            var success = await _userRepo.ChangePasswordAsync(request.UserId, request.NewPassword);
 
-            if (string.IsNullOrEmpty(username))
-            {
-                return Unauthorized("Token không hợp lệ.");
-            }
+            if (!success) return NotFound(new { message = "Không tìm thấy tài khoản." });
 
-            var profile = await _authService.GetProfileAsync(username);
-
-            if (profile == null)
-            {
-                return NotFound("Không tìm thấy thông tin người dùng.");
-            }
-
-            return Ok(profile);
+            return Ok(new { message = "Đã đặt lại mật khẩu thành công!" });
         }
     }
 }

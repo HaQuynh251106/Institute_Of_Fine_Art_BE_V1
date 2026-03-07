@@ -1,10 +1,13 @@
 ﻿using Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 {
     [Route("api/staff/submissions")]
     [ApiController]
+    [Authorize(Roles = "Staff")]
+
     public class StaffSubmissionController : ControllerBase
     {
         private readonly ISubmissionRepository _repo;

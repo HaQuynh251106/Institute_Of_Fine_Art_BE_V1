@@ -14,14 +14,14 @@ namespace Institute_Of_Fine_Art_BE
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // ================= DATABASE =================
+            // ================= 1. DATABASE =================
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("IOFA_Connect")));
 
-            // ================= MODULE =================
+            // ================= 2. MODULES =================
             builder.Services.AddUserModule();
-            // ... (các module khác giữ nguyên)
+            // Đảm bảo bạn đã có các hàm mở rộng này trong thư mục Extensions
             builder.Services.AddCompetitionModule();
             builder.Services.AddEvaluationModule();
             builder.Services.AddExhibitionModule();
@@ -29,21 +29,56 @@ namespace Institute_Of_Fine_Art_BE
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
 
-            // ================= BỔ SUNG: CẤU HÌNH CORS =================
+            // ================= 3. SWAGGER + AUTHORIZE BUTTON =================
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Institute of Fine Arts API", Version = "v1" });
+
+                // Thêm nút Authorize góc trên bên phải của Swagger UI
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = @"JWT Authorization header using the Bearer scheme. 
+                      Enter 'Bearer' [space] and then your token in the text input below.
+                      Example: 'Bearer 12345abcdef'",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey,
+                    Scheme = "Bearer"
+                });
+
+                // Yêu cầu Swagger gắn Token vào mọi request
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            },
+                            Scheme = "oauth2",
+                            Name = "Bearer",
+                            In = ParameterLocation.Header,
+                        },
+                        new List<string>()
+                    }
+                });
+            });
+
+            // ================= 4. CORS CONFIGURATION =================
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp", policy =>
                 {
-                    policy.WithOrigins("http://localhost:3000", "http://localhost:5173") // Cổng mặc định của React (CRA) và Vite
-                          .AllowAnyHeader()  // Cho phép mọi loại Header (đặc biệt quan trọng để gửi kèm Token: Authorization Header)
-                          .AllowAnyMethod(); // Cho phép mọi phương thức (GET, POST, PUT, DELETE)
-                                             // .AllowCredentials(); // Bỏ comment dòng này nếu bạn dùng Cookie/Session thay vì LocalStorage
+                    policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
                 });
             });
 
-            // ================= JWT AUTH =================
+            // ================= 5. JWT AUTHENTICATION =================
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                // ... (phần code JWT giữ nguyên)
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
@@ -52,34 +87,35 @@ namespace Institute_Of_Fine_Art_BE
                         ValidateAudience = false,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
+                        // Lưu ý: Nên chuyển chuỗi Secret Key này vào file appsettings.json trong môi trường thực tế
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes("THIS_IS_SUPER_SECRET_KEY_FOR_JWT_2026!!"))
+                                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
                     };
                 });
 
             builder.Services.AddAuthorization();
 
-            // ================= SWAGGER + AUTHORIZE BUTTON =================
-            // ... (phần code Swagger giữ nguyên)
-
+            // ======================= THIẾT LẬP PIPELINE =======================
             var app = builder.Build();
 
-            // ================= PIPELINE =================
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
 
-            // Phục vụ các file tĩnh (BỔ SUNG: Rất quan trọng để hiển thị ảnh từ thư mục Uploads)
+            // Phục vụ các file tĩnh (Ví dụ: hiển thị ảnh từ thư mục Uploads)
             app.UseStaticFiles();
 
             app.UseHttpsRedirection();
 
-            // ================= BỔ SUNG: KÍCH HOẠT CORS KHI CHẠY =================
-            app.UseCors("AllowReactApp"); // LƯU Ý TỐI QUAN TRỌNG: Phải đặt UseCors TRƯỚC UseAuthentication
+            // Kích hoạt CORS (Phải đặt trước UseAuthentication)
+            app.UseCors("AllowReactApp");
 
+            // Kích hoạt Xác thực (Kiểm tra xem ai đang gọi API)
             app.UseAuthentication();
+
+            // Kích hoạt Phân quyền (Kiểm tra xem người đó có được phép gọi API này không)
             app.UseAuthorization();
 
             app.MapControllers();

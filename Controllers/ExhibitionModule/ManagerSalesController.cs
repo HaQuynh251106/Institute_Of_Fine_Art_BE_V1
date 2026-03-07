@@ -1,11 +1,12 @@
 ﻿using Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 {
     [Route("api/manager/sales")]
     [ApiController]
-    // [Authorize(Roles = "Manager")] // Tương lai có thể mở khóa để bảo mật
+    [Authorize(Roles = "Manager")]
     public class ManagerSalesController : ControllerBase
     {
         private readonly ISalesRepository _salesRepo;
