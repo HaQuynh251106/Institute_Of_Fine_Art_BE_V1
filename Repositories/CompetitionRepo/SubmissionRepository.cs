@@ -1,6 +1,7 @@
 ﻿using Institute_Of_Fine_Art_BE.DTOs.CompetitionDTOs;
 using Institute_Of_Fine_Art_BE.Models;
 using Microsoft.EntityFrameworkCore;
+using Institute_Of_Fine_Art_BE.DTOs.UserDTOs;
 
 namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
 {
@@ -71,18 +72,22 @@ namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
         public async Task<IEnumerable<StaffSubmissionListDTO>> GetSubmissionsByContestIdAsync(int contestId)
         {
             return await _context.BaiNops
-                // Dùng Include để móc sang bảng HoSoHocVien lấy tên
-                // Lưu ý: Chữ "HoSoHocVien" này do EF Core sinh ra, nếu lỗi gạch đỏ bạn hãy check lại file BaiNop.cs nhé
                 .Include(b => b.Student)
                 .Where(b => b.ContestId == contestId)
                 .OrderByDescending(b => b.SubmitDate)
                 .Select(b => new StaffSubmissionListDTO
                 {
                     SubmissionId = b.SubmissionId,
-                    StudentName = b.Student.FullName, // Lấy tên thật của sinh viên
+                    StudentName = b.Student.FullName,
                     ImagePath = b.ImagePath,
                     SubmitDate = b.SubmitDate ?? DateTime.Now,
-                    IsLate = b.IsLate ?? false
+                    IsLate = b.IsLate ?? false,
+
+                    // BỔ SUNG LẤY DỮ LIỆU TỪ DATABASE RA ĐÂY:
+                    Description = b.Description,
+                    Quotation = b.Quotation,
+                    Story = b.Story,
+                    Poem = b.Poem
                 })
                 .ToListAsync();
         }

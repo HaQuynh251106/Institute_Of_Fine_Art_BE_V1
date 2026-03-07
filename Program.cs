@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Microsoft.Extensions.FileProviders;
 
 namespace Institute_Of_Fine_Art_BE
 {
@@ -104,7 +105,22 @@ namespace Institute_Of_Fine_Art_BE
                 app.UseSwaggerUI();
             }
 
-            // Phục vụ các file tĩnh (Ví dụ: hiển thị ảnh từ thư mục Uploads)
+            // MẸO NHỎ NHƯNG CÓ VÕ: Tự động tạo thư mục Uploads nếu chưa tồn tại
+            // Để lỡ mày có clone code sang máy khác thì nó không bị sập Server
+            var uploadsFolder = Path.Combine(builder.Environment.ContentRootPath, "Uploads");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            // 1. Mở cửa cho phép gọi link ảnh từ thư mục Uploads (Mày làm đúng đoạn này rồi)
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(uploadsFolder),
+                RequestPath = "/Uploads"
+            });
+
+            // 2. Phục vụ các file tĩnh mặc định của hệ thống (trong thư mục wwwroot nếu có)
             app.UseStaticFiles();
 
             app.UseHttpsRedirection();
@@ -119,6 +135,8 @@ namespace Institute_Of_Fine_Art_BE
             app.UseAuthorization();
 
             app.MapControllers();
+
+            // Đã xóa cái app.UseStaticFiles() dư thừa ở dưới cùng này đi
 
             app.Run();
         }

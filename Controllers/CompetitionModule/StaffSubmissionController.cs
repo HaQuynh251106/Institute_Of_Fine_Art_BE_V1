@@ -6,7 +6,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 {
     [Route("api/staff/submissions")]
     [ApiController]
-    [Authorize(Roles = "Staff")]
+    [Authorize(Roles = "Staff,Manager")]
 
     public class StaffSubmissionController : ControllerBase
     {

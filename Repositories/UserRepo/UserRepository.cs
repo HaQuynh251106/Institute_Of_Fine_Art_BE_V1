@@ -16,46 +16,37 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
 
         public async Task<TaiKhoan?> GetAccountByUsernameAsync(string username)
         {
-            // Lấy tài khoản kèm theo thông tin VaiTro (Role)
             return await _context.TaiKhoans
                 .Include(t => t.Role)
                 .FirstOrDefaultAsync(t => t.Username == username && t.IsActive == true);
         }
-        
+
 
         public async Task<TaiKhoan?> CreateStudentAsync(CreateStudentDto dto)
+        {
+            var studentRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Student");
+            if (studentRole == null) throw new Exception("Không tìm thấy Role Student.");
+
+            var newAccount = new TaiKhoan
             {
-                // 1. Tìm RoleId của Student tự động dựa vào tên Role
-                var studentRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Student");
-
-                if (studentRole == null)
-                    throw new Exception("Lỗi hệ thống: Không tìm thấy Role 'Student' trong database.");
-
-                // 2. Khởi tạo đối tượng TaiKhoan
-                var newAccount = new TaiKhoan
+                Username = dto.Username,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm mật khẩu
+                RoleId = studentRole.RoleId,
+                IsActive = true,
+                CreatedAt = DateTime.Now,
+                HoSoHocVien = new HoSoHocVien
                 {
-                    Username = dto.Username,
-                    PasswordHash = dto.Password, // Ghi chú bảo vệ đồ án: Chỗ này thực tế cần dùng thư viện BCrypt để hash.
-                    RoleId = studentRole.RoleId,
-                    IsActive = true,
-                    CreatedAt = DateTime.Now,
+                    FullName = dto.FullName,
+                    Email = dto.Email,
+                    Phone = dto.Phone,
+                    EnrollmentDate = DateOnly.FromDateTime(DateTime.Now),
+                    Status = "Active"
+                }
+            };
 
-                    // 3. Khởi tạo luôn HoSoHocVien lồng bên trong (Navigation Property)
-                    HoSoHocVien = new HoSoHocVien
-                    {
-                        FullName = dto.FullName,
-                        Email = dto.Email,
-                        Phone = dto.Phone,
-                        EnrollmentDate = DateOnly.FromDateTime(DateTime.Now),
-                        Status = "Active"
-                    }
-                };
-
-                // 4. EF Core sẽ tự động Insert vào bảng TaiKhoan, lấy ID vừa tạo rồi Insert tiếp vào bảng HoSoHocVien
-                _context.TaiKhoans.Add(newAccount);
-                await _context.SaveChangesAsync();
-
-                return newAccount;
+            _context.TaiKhoans.Add(newAccount);
+            await _context.SaveChangesAsync();
+            return newAccount;
         }
         // 1. Lấy danh sách Học viên
         public async Task<List<StudentResponseDto>> GetAllStudentsAsync()
@@ -114,12 +105,12 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
         public async Task<TaiKhoan?> CreateStaffAsync(CreateStaffDto dto)
         {
             var staffRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Staff");
-            if (staffRole == null) throw new Exception("Không tìm thấy Role 'Staff'.");
+            if (staffRole == null) throw new Exception("Không tìm thấy Role Staff.");
 
             var newAccount = new TaiKhoan
             {
                 Username = dto.Username,
-                PasswordHash = dto.Password,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm mật khẩu
                 RoleId = staffRole.RoleId,
                 IsActive = true,
                 CreatedAt = DateTime.Now,
@@ -155,11 +146,9 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
                     Phone = h.Phone,
                     Position = h.Position,
                     JoinDate = h.JoinDate,
-                    HandledClass = h.HandledClass,
-                    HandledSubject = h.HandledSubject,
+                    RoleId = h.User != null ? (h.User.RoleId ?? 0) : 0,
                     IsActive = h.User != null ? h.User.IsActive : false
-                })
-                .ToListAsync();
+                }).ToListAsync();
         }
 
         // 3. Cập nhật Staff
@@ -239,14 +228,15 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
                 })
                 .FirstOrDefaultAsync();
         }
-        public async Task<bool> ChangePasswordAsync(int userId, string newPassword)
+        public async Task<bool> ChangePasswordAsync(int userId, string oldPassword, string newPassword)
         {
             var account = await _context.TaiKhoans.FindAsync(userId);
             if (account == null) return false;
 
-            // Gán mật khẩu mới (Nếu có yêu cầu bảo mật cao, hãy băm chuỗi này bằng BCrypt trước khi gán)
-            account.PasswordHash = newPassword;
+            // Verify bằng BCrypt mật khẩu cũ
+            if (!BCrypt.Net.BCrypt.Verify(oldPassword, account.PasswordHash)) return false;
 
+            account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
             _context.TaiKhoans.Update(account);
             await _context.SaveChangesAsync();
             return true;
