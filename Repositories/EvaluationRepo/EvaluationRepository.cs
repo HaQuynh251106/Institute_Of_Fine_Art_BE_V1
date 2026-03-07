@@ -68,82 +68,89 @@ namespace Institute_Of_Fine_Art_BE.Repositories.EvaluationRepo
 
             return null; // Thành công
         }
+        // Trong file EvaluationRepository.cs
+
         public async Task<IEnumerable<ContestResultDTO>> GetContestResultsAsync(int contestId)
         {
-            // Bước 1: Lấy dữ liệu và tính toán điểm trung bình từ Database
+            // Cài đặt số lượng giám khảo tối thiểu ở đây
+            const int MIN_EXAMINERS = 3;
+
             var results = await _context.BaiNops
                 .Where(b => b.ContestId == contestId)
-                .Include(b => b.DanhGia) // Móc sang bảng Đánh Giá để lấy điểm
-                .Include(b => b.Student) // Móc sang bảng Học Viên để lấy tên
+                .Include(b => b.DanhGia)
+                .Include(b => b.Student)
                 .Select(b => new ContestResultDTO
                 {
                     StudentId = b.StudentId,
                     SubmissionId = b.SubmissionId,
                     StudentName = b.Student.FullName,
                     ImagePath = b.ImagePath,
-
-                    // Đếm xem có bao nhiêu giám khảo đã chấm bài này
                     TotalEvaluations = b.DanhGia.Count(),
-
-                    // Tính trung bình cộng (Nếu có người chấm thì tính Average, chưa ai chấm thì gán = 0)
-                    AverageScore = b.DanhGia.Any() ? b.DanhGia.Average(d => d.Score ?? 0) : 0
+                    // Chỉ tính điểm trung bình nếu đủ số lượng giám khảo
+                    AverageScore = b.DanhGia.Count() >= MIN_EXAMINERS
+                                   ? b.DanhGia.Average(d => d.Score ?? 0)
+                                   : 0
                 })
-                .OrderByDescending(r => r.AverageScore) // Sắp xếp điểm từ cao xuống thấp
+                // Sắp xếp: Ưu tiên những bài đủ điều kiện (Score > 0) và điểm cao
+                .OrderByDescending(r => r.AverageScore)
                 .ToListAsync();
 
-            // Bước 2: Gắn thứ hạng (Rank) vào bộ nhớ RAM
-            // Vì kết quả đã được sắp xếp giảm dần ở trên, ta chỉ cần chạy vòng lặp đánh số từ 1 trở đi
             int currentRank = 1;
             foreach (var item in results)
             {
-                item.Rank = currentRank++;
+                // Chỉ gắn hạng cho những bài đủ điều kiện giám khảo
+                if (item.AverageScore > 0)
+                {
+                    item.Rank = currentRank++;
+                }
+                else
+                {
+                    item.Rank = 0; // Đánh dấu là chưa đủ điều kiện xếp hạng
+                }
             }
 
             return results;
         }
+
         public async Task<string?> AwardPrizesAsync(int contestId)
         {
-            // 1. BẪY PHÒNG THỦ: Kiểm tra xem cuộc thi này đã từng trao giải chưa?
+            const int MIN_EXAMINERS = 3; // Phải khớp với hàm trên
+
             var alreadyAwarded = await _context.GiaiThuongHocViens
                 .Include(g => g.Prize)
                 .AnyAsync(g => g.Prize.ContestId == contestId);
 
-            if (alreadyAwarded) return "Cuộc thi này đã được trao giải. Không thể trao giải lại.";
+            if (alreadyAwarded) return "Cuộc thi này đã được trao giải.";
 
-            // 2. Lấy danh sách các giải thưởng của cuộc thi này (VD: Giải Nhất, Giải Nhì)
             var prizes = await _context.DanhMucGiaiThuongs
                 .Where(p => p.ContestId == contestId)
-                .OrderBy(p => p.PrizeId) // Sắp xếp theo ID (Mặc định ID nhỏ tạo trước là Giải cao)
+                .OrderBy(p => p.PrizeId)
                 .ToListAsync();
 
-            if (!prizes.Any()) return "Cuộc thi này chưa được cấu hình danh mục giải thưởng.";
-
-            // 3. Lấy bảng xếp hạng hiện tại
             var rankings = await GetContestResultsAsync(contestId);
 
-            // Chỉ lấy những bài có điểm > 0 để trao giải (tránh trao giải cho bài nộp bị 0 điểm)
-            var eligibleWinners = rankings.Where(r => r.AverageScore > 0).ToList();
+            // BẪY LOGIC MỚI: Chỉ lấy những bài ĐỦ 3 GIÁM KHẢO TRỞ LÊN
+            var eligibleWinners = rankings
+                .Where(r => r.AverageScore > 0 && r.TotalEvaluations >= MIN_EXAMINERS)
+                .ToList();
 
-            if (!eligibleWinners.Any()) return "Không có bài nộp nào đủ điều kiện để trao giải.";
+            if (!eligibleWinners.Any())
+                return $"Không có bài nộp nào đủ điều kiện (cần ít nhất {MIN_EXAMINERS} giám khảo chấm).";
 
-            // 4. THUẬT TOÁN GHÉP ĐÔI (Top 1 nhận Giải đầu tiên, Top 2 nhận Giải thứ 2...)
             int awardCount = Math.Min(prizes.Count, eligibleWinners.Count);
 
             for (int i = 0; i < awardCount; i++)
             {
-                var newAward = new GiaiThuongHocVien
+                _context.GiaiThuongHocViens.Add(new GiaiThuongHocVien
                 {
                     PrizeId = prizes[i].PrizeId,
                     StudentId = eligibleWinners[i].StudentId,
                     AwardDate = DateTime.Now
-                };
-
-                _context.GiaiThuongHocViens.Add(newAward);
+                });
             }
 
-            // 5. Lưu tất cả giải thưởng vào Database cùng 1 lúc
             await _context.SaveChangesAsync();
-            return null; // Thành công
+            return null;
         }
     }
 }

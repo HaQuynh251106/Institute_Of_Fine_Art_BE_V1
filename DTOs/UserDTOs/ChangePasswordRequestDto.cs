@@ -2,7 +2,8 @@
 {
     public class ChangePasswordRequestDto
     {
-        public int UserId { get; set; } // ID của tài khoản cần đổi pass
+        public int UserId { get; set; }
+        public string OldPassword { get; set; } = null!; // Cần cái này để check pass cũ
         public string NewPassword { get; set; } = null!;
     }
 }

@@ -15,9 +15,13 @@ namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
 
         public async Task<IEnumerable<UpcomingCompetitionDTO>> GetUpcomingCompetitionsAsync()
         {
-            // Lọc các cuộc thi chưa bắt đầu và chuyển đổi (Select) sang DTO
+            // GIẢI THÍCH SỬA ĐỔI:
+            // Thay vì dùng c.StartDate > DateTime.Now (chỉ lấy cuộc thi chưa bắt đầu),
+            // Ta đổi thành c.EndDate >= DateTime.Now.
+            // Như vậy sẽ lấy được CẢ cuộc thi đang diễn ra VÀ cuộc thi sắp diễn ra (chưa kết thúc).
             var upcomingContests = await _context.CuocThis
-                .Where(c => c.StartDate > DateTime.Now)
+                .Where(c => c.EndDate >= DateTime.Now)
+                .OrderBy(c => c.StartDate) // Tùy chọn: Sắp xếp để cuộc thi diễn ra sớm nhất lên đầu
                 .Select(c => new UpcomingCompetitionDTO
                 {
                     ContestId = c.ContestId,
@@ -45,6 +49,7 @@ namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
             await _context.SaveChangesAsync();
             return cuocThi;
         }
+
         public async Task<CuocThi> GetCompetitionByIdAsync(int id)
         {
             // Dùng Include(c => c.BaiNops) để lấy kèm danh sách bài nộp, phục vụ cho việc kiểm tra trước khi xóa

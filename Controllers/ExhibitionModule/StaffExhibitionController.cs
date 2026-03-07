@@ -9,7 +9,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
     [Route("api/staff/exhibitions")]
     [ApiController]
 
-    [Authorize(Roles = "Staff")]
+    [Authorize(Roles = "Manager")]
     public class StaffExhibitionController : ControllerBase
     {
         private readonly IExhibitionRepository _repo;

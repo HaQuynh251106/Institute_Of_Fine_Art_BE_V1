@@ -13,5 +13,6 @@
         public string? HandledClass { get; set; }
         public string? HandledSubject { get; set; }
         public bool? IsActive { get; set; }
+        public int RoleId { get; set; }
     }
 }
