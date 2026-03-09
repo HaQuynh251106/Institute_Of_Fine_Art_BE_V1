@@ -3,10 +3,10 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
+using BCrypt.Net; // Bắt buộc phải có dòng này để dùng BCrypt
 
 namespace Institute_Of_Fine_Art_BE.Services.AuthService
 {
-
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepo;
@@ -22,8 +22,31 @@ namespace Institute_Of_Fine_Art_BE.Services.AuthService
         {
             var account = await _userRepo.GetAccountByUsernameAsync(username);
 
-            // So sánh mật khẩu (Trong thực tế nên dùng BCrypt để Verify thay vì so sánh chuỗi trực tiếp)
-            if (account == null || account.PasswordHash != password)
+            // Kiểm tra tài khoản có tồn tại không
+            if (account == null)
+            {
+                return null;
+            }
+
+            // 🛑 XỬ LÝ SO SÁNH MẬT KHẨU "THÔNG MINH"
+            // Dùng .Trim() để gọt sạch khoảng trắng thừa do SQL Server tự chèn vào
+            string dbHash = account.PasswordHash.Trim();
+            bool isPasswordValid = false;
+
+            // Nhận diện mã BCrypt (luôn bắt đầu bằng $2a$, $2b$ hoặc $2y$)
+            if (dbHash.StartsWith("$2a$") || dbHash.StartsWith("$2b$") || dbHash.StartsWith("$2y$"))
+            {
+                // Giải mã và so sánh bằng BCrypt
+                isPasswordValid = BCrypt.Net.BCrypt.Verify(password, dbHash);
+            }
+            else
+            {
+                // So sánh chuỗi thường cho các tài khoản cũ trong SQL
+                isPasswordValid = (password == dbHash);
+            }
+
+            // Sai mật khẩu thì đuổi ra
+            if (!isPasswordValid)
             {
                 return null;
             }
@@ -33,7 +56,8 @@ namespace Institute_Of_Fine_Art_BE.Services.AuthService
             {
                 new Claim(ClaimTypes.NameIdentifier, account.UserId.ToString()),
                 new Claim(ClaimTypes.Name, account.Username),
-                new Claim(ClaimTypes.Role, account.Role.RoleName) // Quyết định quyền hạn ở đây
+                new Claim(ClaimTypes.Role, account.Role.RoleName), // Quyết định quyền hạn ở đây
+                new Claim(ClaimTypes.Role, account.Role.RoleName.Trim())
             };
 
             // Lấy Secret Key từ appsettings.json

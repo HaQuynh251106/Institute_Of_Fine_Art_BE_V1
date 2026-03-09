@@ -7,7 +7,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
 {
     [Route("api/admin/staffs")]
     [ApiController]
-    [Authorize(Roles = "Administrator, Manager")]
+    [Authorize(Roles = "Administrator,Manager")]
     public class AdminStaffController : ControllerBase
     {
         private readonly IUserRepository _userRepo;

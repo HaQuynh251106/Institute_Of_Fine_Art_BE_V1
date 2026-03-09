@@ -38,17 +38,21 @@ namespace Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo
         public async Task<IEnumerable<ExhibitionArtworkDTO>> GetArtworksByExhibitionIdAsync(int exhibitionId)
         {
             return await _context.TacPhamTrienLams
-                .Include(t => t.Submission) // Chuẩn xác: Móc từ Tác Phẩm sang Bài Nộp
-                    .ThenInclude(s => s.Student) // Chuẩn xác: Từ Bài Nộp móc sang Học Viên
+                .Include(t => t.Submission)
+                    .ThenInclude(s => s.Student)
+                .Include(t => t.Submission.DanhGia) // 🛑 THÊM DÒNG NÀY để lấy điểm và xếp loại
                 .Where(t => t.ExhibitionId == exhibitionId)
                 .Select(t => new ExhibitionArtworkDTO
                 {
-                    ExhibitionSubmissionId = t.ExhibitionSubmissionId, // Chuẩn xác theo DB
-                    ImagePath = t.Submission.ImagePath,
-                    AuthorName = t.Submission.Student.FullName, // Lấy tên thật của tác giả
+                    ExhibitionSubmissionId = t.ExhibitionSubmissionId,
+                    // 🛑 Gợi ý: Nối luôn BaseURL ở đây cho React dễ dùng
+                    ImagePath = "https://localhost:7292" + t.Submission.ImagePath,
+                    AuthorName = t.Submission.Student.FullName,
                     ArtworkDescription = t.Submission.Description,
                     Price = t.Price ?? 0,
-                    IsSold = t.IsSold ?? false
+                    IsSold = t.IsSold ?? false,
+                    // Thêm thông tin xếp loại để React biết bức nào là "Best" mà làm hiệu ứng vinh danh
+                    Mark = t.Submission.DanhGia.OrderByDescending(e => e.EvaluationId).Select(e => e.Mark).FirstOrDefault()
                 })
                 .ToListAsync();
         }
@@ -137,6 +141,52 @@ namespace Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo
             await _context.SaveChangesAsync();
 
             return null; // Thành công
+        }
+        // Hàm này chuyên dùng cho Trang Chủ để lấy 10 ông xịn nhất hệ thống
+        public async Task<List<ExhibitionArtworkDTO>> GetTop10BestArtworksAsync()
+        {
+            // 🛑 ĐỔI TỪ TacPhamTrienLams SANG BaiNops
+            return await _context.BaiNops
+                .Include(b => b.Student) // Móc nối để lấy tên Tác giả
+                .Include(b => b.DanhGia) // Móc nối để kiểm tra điểm Best
+                .Where(b => b.DanhGia.Any(d => d.Mark == "Best")) // Lọc lấy những bài Best
+                .Select(b => new ExhibitionArtworkDTO
+                {
+                    SubmissionId = b.SubmissionId, // React cần cái này để đưa lên kệ
+                    ImagePath = b.ImagePath, // Để nguyên Link gốc, React sẽ tự gắn https
+                    AuthorName = b.Student.FullName, // Trả về tên tác giả chuẩn
+                    ArtworkDescription = b.Description,
+                    Mark = "Best",
+                    Price = 0,
+                    IsSold = false
+                })
+                .Take(10) // Lấy 10 bức xuất sắc nhất
+                .ToListAsync();
+        }
+        public async Task<ExhibitionArtworkDTO> GetArtworkDetailAsync(int id) // Sửa tên biến thành id cho tổng quát
+        {
+            var art = await _context.TacPhamTrienLams
+                .Include(t => t.Submission)
+                    .ThenInclude(s => s.Student)
+                .Include(t => t.Submission.DanhGia)
+
+                // 🛑 SỬA ĐÚNG DÒNG NÀY: Chấp mọi loại ID từ Trang chủ hay Triển lãm gửi lên!
+                .Where(t => t.SubmissionId == id || t.ExhibitionSubmissionId == id)
+
+                .Select(t => new ExhibitionArtworkDTO
+                {
+                    ExhibitionSubmissionId = t.ExhibitionSubmissionId,
+                    SubmissionId = t.SubmissionId ?? 0,
+                    ImagePath = t.Submission.ImagePath,
+                    AuthorName = t.Submission.Student.FullName,
+                    ArtworkDescription = t.Submission.Description,
+                    Price = t.Price ?? 0,
+                    IsSold = t.IsSold ?? false,
+                    Mark = t.Submission.DanhGia.FirstOrDefault().Mark ?? "Best"
+                })
+                .FirstOrDefaultAsync();
+
+            return art;
         }
     }
 }
