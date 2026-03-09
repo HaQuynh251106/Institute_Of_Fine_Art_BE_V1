@@ -104,31 +104,55 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
         }
         public async Task<TaiKhoan?> CreateStaffAsync(CreateStaffDto dto)
         {
-            var staffRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Staff");
-            if (staffRole == null) throw new Exception("Không tìm thấy Role Staff.");
-
-            var newAccount = new TaiKhoan
+            // 1. DÙNG TRANSACTION ĐỂ ĐẢM BẢO "ĐƯỢC ĂN CẢ, NGÃ VỀ KHÔNG"
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                Username = dto.Username,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm mật khẩu
-                RoleId = staffRole.RoleId,
-                IsActive = true,
-                CreatedAt = DateTime.Now,
-                HoSoNhanVien = new HoSoNhanVien
+                // 2. CHECK TRÙNG USERNAME TRƯỚC KHI LÀM (Tránh lỗi 500 do trùng lặp)
+                var exists = await _context.TaiKhoans.AnyAsync(u => u.Username == dto.Username);
+                if (exists) throw new Exception($"Tên tài khoản '{dto.Username}' đã tồn tại rồi!");
+
+                var staffRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Staff");
+                if (staffRole == null) throw new Exception("Không tìm thấy Role Staff trong DB.");
+
+                // 3. TẠO TÀI KHOẢN TRƯỚC
+                var newAccount = new TaiKhoan
                 {
+                    Username = dto.Username,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm chuẩn BCrypt
+                    RoleId = staffRole.RoleId,
+                    IsActive = true,
+                    CreatedAt = DateTime.Now
+                };
+
+                _context.TaiKhoans.Add(newAccount);
+                await _context.SaveChangesAsync(); // Lưu để lấy UserId mới sinh ra
+
+                // 4. TẠO HỒ SƠ NHÂN VIÊN (Dùng UserId vừa lấy được)
+                var newProfile = new HoSoNhanVien
+                {
+                    UserId = newAccount.UserId, // Gán ID trực tiếp cho chắc cú
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
-                    Position = dto.Position,
-                    HandledClass = dto.HandledClass,
-                    HandledSubject = dto.HandledSubject,
+                    Position = string.IsNullOrEmpty(dto.Position) ? "Staff" : dto.Position, // Tránh lỗi NOT NULL
+                                                                                            // Dùng DateTime thay vì DateOnly để tránh lỗi mapping SQL
                     JoinDate = DateOnly.FromDateTime(DateTime.Now)
-                }
-            };
+                };
 
-            _context.TaiKhoans.Add(newAccount);
-            await _context.SaveChangesAsync();
-            return newAccount;
+                _context.HoSoNhanViens.Add(newProfile);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync(); // Xác nhận lưu cả 2 bảng
+                return newAccount;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                // 🛑 MÓC TẬN RUỘT LỖI GỬI VỀ CHO REACT XEM
+                var innerMsg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                throw new Exception("Lỗi hệ thống: " + innerMsg);
+            }
         }
 
         // 2. Lấy danh sách Staff

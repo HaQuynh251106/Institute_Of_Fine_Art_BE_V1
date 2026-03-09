@@ -22,7 +22,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            // 1. Xác thực tài khoản (Lưu ý: AuthService phải dùng BCrypt.Verify bên trong)
+            // 1. Xác thực tài khoản
             var token = await _authService.AuthenticateAsync(request.Username, request.Password);
 
             if (token == null)
@@ -30,14 +30,32 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
                 return Unauthorized(new { message = "Tài khoản hoặc mật khẩu không chính xác!" });
             }
 
-            // 2. Lấy thông tin User để lấy đúng Role thực tế trong DB
+            // 2. Lấy thông tin User 
             var user = await _userRepo.GetAccountByUsernameAsync(request.Username);
+            var roleName = user?.Role?.RoleName?.Trim() ?? "Student";
 
-            return Ok(new LoginResponseDto
+            // 3. 🛑 MÓC STAFF_ID HOẶC STUDENT_ID TỪ DATABASE RA
+            int? staffId = null;
+            int? studentId = null;
+
+            if (roleName == "Staff" || roleName == "Administrator" || roleName == "Manager")
             {
-                Token = token,
-                // Trả về RoleName (Admin/Manager/Staff/Student) thay vì fix cứng
-                Role = user?.Role?.RoleName ?? "Student"
+                staffId = await _userRepo.GetStaffIdByUserIdAsync(user.UserId);
+            }
+            else if (roleName == "Student")
+            {
+                studentId = await _userRepo.GetStudentIdByUserIdAsync(user.UserId);
+            }
+
+            // 4. 🛑 SỬA Ở ĐÂY: Trả về thẳng một Object chứa đầy đủ "đồ chơi" cho React
+            // Không dùng LoginResponseDto nữa để đỡ mất công mở file DTO ra thêm biến
+            return Ok(new
+            {
+                token = token,
+                role = roleName,
+                userId = user.UserId,
+                staffId = staffId,
+                studentId = studentId
             });
         }
 
@@ -53,11 +71,12 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
         }
 
         [HttpPut("admin-reset-password")]
-        [Authorize(Roles = "Admin")]
+        // Đã sửa lại đúng 100% với tên trong Database
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> ResetPassword([FromBody] AdminResetPasswordDto request)
         {
             // Chức năng reset cho Admin mày nên viết hàm Reset riêng ko cần pass cũ trong Repo nhé
-            return Ok(new { message = "Đang xử lý reset cho Admin..." });
+            return Ok(new { message = "Đang xử lý reset cho Administrator..." });
         }
     }
 }

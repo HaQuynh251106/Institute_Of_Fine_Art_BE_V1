@@ -44,17 +44,21 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
         [HttpPost("evaluations")]
         public async Task<IActionResult> SubmitEvaluation([FromBody] EvaluationCreateDTO dto)
         {
-            var examinerId = await GetCurrentExaminerIdAsync();
-            if (examinerId == null)
+            // Lấy StaffId chuẩn từ Token (bảo mật tuyệt đối, đéo cần React gửi lên)
+            var currentStaffId = await GetCurrentExaminerIdAsync();
+            if (currentStaffId == null)
                 return Unauthorized("Không xác định được danh tính giám khảo.");
 
-            dto.ExaminerId = examinerId.Value;
+            // 🛑 SỬA CHỖ NÀY: Gán vào biến StaffId để thằng Repository nó nhận diện được!
+            dto.StaffId = currentStaffId.Value;
 
-            if (dto.Score < 0 || dto.Score > 100)
+            // Kiểm tra điểm số
+            if (dto.Score < 0 || dto.Score > 10) // Lưu ý: Nếu thang điểm 10 thì sửa lại 100 thành 10 nhé
             {
-                return BadRequest(new { message = "Điểm số phải nằm trong khoảng từ 0 đến 100." });
+                return BadRequest(new { message = "Điểm số phải nằm trong khoảng từ 0 đến 10." });
             }
 
+            // Đẩy xuống Repo xử lý
             var errorMessage = await _repo.SubmitEvaluationAsync(dto);
 
             if (errorMessage != null)
