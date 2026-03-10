@@ -28,6 +28,7 @@ namespace Institute_Of_Fine_Art_BE
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
             // ================= BỔ SUNG: CẤU HÌNH CORS =================
             builder.Services.AddCors(options =>
