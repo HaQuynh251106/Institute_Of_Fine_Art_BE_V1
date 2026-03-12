@@ -23,7 +23,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
             try
             {
                 var result = await _userRepo.CreateStaffAsync(request);
-                return Ok(new { message = "Tạo tài khoản Staff thành công!", userId = result.UserId });
+                return Ok(new { message = "Staff account created successfully!", userId = result.UserId });
             }
             catch (Exception ex)
             {
@@ -34,21 +34,21 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateStaff(int id, [FromBody] UpdateStaffDto request)
         {
-            if (await _userRepo.UpdateStaffAsync(id, request)) return Ok(new { message = "Cập nhật thành công!" });
-            return NotFound(new { message = "Không tìm thấy Staff." });
+            if (await _userRepo.UpdateStaffAsync(id, request)) return Ok(new { message = "Updated successfully!" });
+            return NotFound(new { message = "No staff found." });
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteStaff(int id)
         {
-            if (await _userRepo.DeactivateStaffAsync(id)) return Ok(new { message = "Đã vô hiệu hóa Staff." });
-            return NotFound(new { message = "Không tìm thấy Staff." });
+            if (await _userRepo.DeactivateStaffAsync(id)) return Ok(new { message = "Staff has been disabled." });
+            return NotFound(new { message = "Staff not found." });
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStaffById(int id)
         {
             var staff = await _userRepo.GetStaffByIdAsync(id);
-            if (staff == null) return NotFound(new { message = "Không tìm thấy nhân viên." });
+            if (staff == null) return NotFound(new { message = "No staff found." });
             return Ok(staff);
         }
     }

@@ -25,7 +25,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
         {
             if (dto.EndDate < dto.StartDate)
             {
-                return BadRequest(new { message = "Ngày kết thúc không được nhỏ hơn ngày bắt đầu." });
+                return BadRequest(new { message = "The end date must not be earlier than the start date." });
             }
 
             var newExhibition = new TrienLam
@@ -38,7 +38,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             };
 
             await _repo.CreateExhibitionAsync(newExhibition);
-            return Ok(new { message = "Tạo triển lãm thành công!", exhibitionId = newExhibition.ExhibitionId });
+            return Ok(new { message = "Make the exhibition a success!", exhibitionId = newExhibition.ExhibitionId });
         }
 
         // 2. CẬP NHẬT TRIỂN LÃM
@@ -46,11 +46,11 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
         public async Task<IActionResult> UpdateExhibition(int id, [FromBody] ExhibitionCreateDTO dto)
         {
             var existingExhibition = await _repo.GetExhibitionByIdAsync(id);
-            if (existingExhibition == null) return NotFound(new { message = "Không tìm thấy triển lãm." });
+            if (existingExhibition == null) return NotFound(new { message = "No exhibition found." });
 
             if (dto.EndDate < dto.StartDate)
             {
-                return BadRequest(new { message = "Ngày kết thúc không được nhỏ hơn ngày bắt đầu." });
+                return BadRequest(new { message = "The end date must not be earlier than the start date." });
             }
 
             existingExhibition.ExhibitionName = dto.ExhibitionName;
@@ -60,7 +60,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             existingExhibition.EndDate = dto.EndDate;
 
             await _repo.UpdateExhibitionAsync(existingExhibition);
-            return Ok(new { message = "Cập nhật triển lãm thành công!" });
+            return Ok(new { message = "Exhibition update successful!" });
         }
 
         // 3. XÓA TRIỂN LÃM
@@ -73,7 +73,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
                 return BadRequest(new { message = errorMessage });
             }
 
-            return Ok(new { message = "Xóa triển lãm thành công!" });
+            return Ok(new { message = "Exhibition removed successfully!" });
         }
         // API ĐƯA TRANH LÊN KỆ TRƯNG BÀY
         [HttpPost("artworks")]
@@ -81,7 +81,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
         {
             if (dto.Price <= 0)
             {
-                return BadRequest(new { message = "Giá bán phải lớn hơn 0." });
+                return BadRequest(new { message = "The selling price must be greater than 0." });
             }
 
             var errorMessage = await _repo.AddArtworkToExhibitionAsync(dto);
@@ -91,7 +91,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
                 return BadRequest(new { message = errorMessage });
             }
 
-            return Ok(new { message = "Đã đưa tác phẩm lên kệ trưng bày thành công!" });
+            return Ok(new { message = "The artwork has been successfully placed on display!" });
         }
         // API GỠ TÁC PHẨM KHỎI KỆ TRƯNG BÀY
         [HttpDelete("artworks/{exhibitionSubmissionId}")]
@@ -104,7 +104,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
                 return BadRequest(new { message = errorMessage });
             }
 
-            return Ok(new { message = "Đã gỡ tác phẩm khỏi triển lãm thành công!" });
+            return Ok(new { message = "The artwork has been successfully removed from the exhibition!" });
         }
     }
 }

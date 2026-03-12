@@ -25,7 +25,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
 
             if (ranking == null || !ranking.Any())
             {
-                return Ok(new { message = "Cuộc thi này chưa có bài nộp hoặc chưa được chấm điểm." });
+                return Ok(new { message = "This contest has not yet received any submissions or been judged." });
             }
 
             return Ok(ranking);
@@ -41,7 +41,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
                 return BadRequest(new { message = errorMessage });
             }
 
-            return Ok(new { message = "Chúc mừng! Hệ thống đã tự động trao giải thành công cho các học viên xuất sắc nhất." });
+            return Ok(new { message = "Congratulations! The system has successfully awarded prizes to the most outstanding students." });
         }
     }
 }

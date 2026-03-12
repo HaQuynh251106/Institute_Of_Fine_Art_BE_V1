@@ -70,12 +70,12 @@ namespace Institute_Of_Fine_Art_BE.Controllers
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-                return Ok(new { message = "Đã cập nhật hội đồng thành công!" });
+                return Ok(new { message = "The council has been successfully updated!" });
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return StatusCode(500, new { message = "Lỗi Server: " + ex.Message });
+                return StatusCode(500, new { message = "Server error: " + ex.Message });
             }
         }
     }

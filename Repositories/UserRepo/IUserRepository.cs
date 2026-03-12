@@ -5,9 +5,9 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
 {
     public interface IUserRepository
     {
-        Task<TaiKhoan?> GetAccountByUsernameAsync(string username);
-        Task<TaiKhoan?> CreateStudentAsync(CreateStudentDto dto);
-        Task<TaiKhoan?> CreateStaffAsync(CreateStaffDto dto);
+        Task<Taikhoan?> GetAccountByUsernameAsync(string username);
+        Task<Taikhoan?> CreateStudentAsync(CreateStudentDto dto);
+        Task<Taikhoan?> CreateStaffAsync(CreateStaffDto dto);
         Task<List<StudentResponseDto>> GetAllStudentsAsync();
         Task<List<StaffResponseDto>> GetAllStaffsAsync();
         Task<bool> UpdateStudentAsync(int studentId, UpdateStudentDto dto);

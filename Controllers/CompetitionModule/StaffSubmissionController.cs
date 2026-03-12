@@ -25,7 +25,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             if (data == null || !data.Any())
             {
-                return Ok(new { message = "Chưa có sinh viên nào nộp bài cho cuộc thi này." });
+                return Ok(new { message = "No students have submitted entries for this competition yet." });
             }
 
             return Ok(data);

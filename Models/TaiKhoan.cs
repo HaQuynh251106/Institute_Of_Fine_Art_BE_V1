@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Institute_Of_Fine_Art_BE.Models;
 
-public partial class TaiKhoan
+public partial class Taikhoan
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int UserId { get; set; }

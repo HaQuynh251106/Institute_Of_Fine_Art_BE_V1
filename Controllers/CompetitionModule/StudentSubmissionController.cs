@@ -12,7 +12,6 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
     [Route("api/student/submissions")]
     [ApiController]
     [Authorize(Roles = "Student")]
-
     public class StudentSubmissionController : ControllerBase
     {
         private readonly ISubmissionRepository _submissionRepo;
@@ -29,7 +28,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
             _userRepo = userRepo;
         }
 
-        // ĐÃ SỬA: Lấy UserId từ Token bằng NameIdentifier, sau đó gọi Repo tìm StudentId
+        // FIXED: Get UserId from Token using NameIdentifier, then call Repo to find StudentId
         private async Task<int?> GetCurrentStudentIdAsync()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -46,11 +45,11 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         {
             var studentId = await GetCurrentStudentIdAsync();
             if (studentId == null)
-                return Unauthorized("Không xác định được danh tính học viên.");
+                return Unauthorized("Unable to identify the student.");
 
             var imagePath = await _fileService.SaveImageAsync(dto.ImageFile, "Competitions");
 
-            if (imagePath == null) return BadRequest("Vui lòng tải lên file ảnh tác phẩm hợp lệ.");
+            if (imagePath == null) return BadRequest("Please upload a valid artwork image file.");
 
             var newSubmission = new BaiNop
             {
@@ -67,7 +66,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             var result = await _submissionRepo.SubmitArtworkAsync(newSubmission);
 
-            return Ok(new { message = "Nộp bài dự thi thành công!", submissionId = result.SubmissionId });
+            return Ok(new { message = "Artwork submitted successfully!", submissionId = result.SubmissionId });
         }
 
         [HttpPut("{id}")]
@@ -77,14 +76,14 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             var existingSubmission = await _submissionRepo.GetSubmissionByIdAsync(id);
             if (existingSubmission == null)
-                return NotFound("Không tìm thấy bài dự thi này.");
+                return NotFound("Submission not found.");
 
             if (existingSubmission.StudentId != studentId)
-                return Forbid("Bạn không có quyền chỉnh sửa bài nộp của người khác.");
+                return Forbid("You do not have permission to edit someone else's submission.");
 
             if (DateTime.Now > existingSubmission.Contest.EndDate)
             {
-                return BadRequest("Cuộc thi đã kết thúc. Bạn không thể chỉnh sửa bài nộp nữa.");
+                return BadRequest("The contest has ended. You can no longer edit your submission.");
             }
 
             if (dto.ImageFile != null)
@@ -101,7 +100,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             await _submissionRepo.UpdateSubmissionAsync(existingSubmission);
 
-            return Ok(new { message = "Cập nhật bài dự thi thành công!" });
+            return Ok(new { message = "Submission updated successfully!" });
         }
 
         [HttpDelete("{id}")]
@@ -111,21 +110,21 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             var existingSubmission = await _submissionRepo.GetSubmissionByIdAsync(id);
             if (existingSubmission == null)
-                return NotFound("Không tìm thấy bài dự thi này.");
+                return NotFound("Submission not found.");
 
             if (existingSubmission.StudentId != studentId)
-                return Forbid("Bạn không có quyền xóa bài nộp của người khác.");
+                return Forbid("You do not have permission to delete someone else's submission.");
 
             if (DateTime.Now > existingSubmission.Contest.EndDate)
             {
-                return BadRequest("Cuộc thi đã kết thúc hoặc đang chấm điểm. Bạn không thể rút bài nộp.");
+                return BadRequest("The contest has ended or is being graded. You cannot withdraw your submission.");
             }
 
             _fileService.DeleteImage(existingSubmission.ImagePath);
 
             await _submissionRepo.DeleteSubmissionAsync(existingSubmission);
 
-            return Ok(new { message = "Đã rút bài dự thi thành công!" });
+            return Ok(new { message = "Submission withdrawn successfully!" });
         }
 
         [HttpGet("history")]
@@ -133,13 +132,13 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         {
             var studentId = await GetCurrentStudentIdAsync();
             if (studentId == null)
-                return Unauthorized("Không xác định được danh tính học viên.");
+                return Unauthorized("Unable to identify the student.");
 
             var history = await _submissionRepo.GetStudentSubmissionHistoryAsync(studentId.Value);
 
             if (history == null || !history.Any())
             {
-                return Ok(new { message = "Bạn chưa nộp bài dự thi nào." });
+                return Ok(new { message = "You have not submitted any artworks yet." });
             }
 
             return Ok(history);
