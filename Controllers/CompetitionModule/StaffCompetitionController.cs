@@ -48,12 +48,12 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
             var staffId = await GetCurrentStaffIdAsync();
             if (staffId == null)
             {
-                return Unauthorized(new { message = "Không xác định được danh tính nhân viên thao tác." });
+                return Unauthorized(new { message = "The identity of the employee performing the operation is unknown." });
             }
 
             if (dto.EndDate <= dto.StartDate)
             {
-                return BadRequest(new { message = "Ngày kết thúc phải lớn hơn ngày bắt đầu." });
+                return BadRequest(new { message = "The end date must be later than the start date." });
             }
 
             var newContest = new CuocThi
@@ -68,18 +68,18 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
             };
 
             var result = await _repo.CreateCompetitionAsync(newContest);
-            return Ok(new { message = "Tạo cuộc thi thành công!", contestId = result.ContestId });
+            return Ok(new { message = "Make the contest a success!", contestId = result.ContestId });
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCompetition(int id, [FromBody] CompetitionCreateDTO dto)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);
-            if (existingContest == null) return NotFound(new { message = "Không tìm thấy cuộc thi." });
+            if (existingContest == null) return NotFound(new { message = "No contest found." });
 
             if (dto.EndDate <= dto.StartDate)
             {
-                return BadRequest(new { message = "Ngày kết thúc phải lớn hơn ngày bắt đầu." });
+                return BadRequest(new { message = "The end date must be later than the start date." });
             }
 
             existingContest.ContestName = dto.ContestName;
@@ -90,22 +90,22 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
             existingContest.PrizeDescription = dto.PrizeDescription;
 
             await _repo.UpdateCompetitionAsync(existingContest);
-            return Ok(new { message = "Cập nhật cuộc thi thành công!" });
+            return Ok(new { message = "Contest update successful!" });
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCompetition(int id)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);
-            if (existingContest == null) return NotFound(new { message = "Không tìm thấy cuộc thi." });
+            if (existingContest == null) return NotFound(new { message = "No contest found." });
 
             if (existingContest.BaiNops != null && existingContest.BaiNops.Any())
             {
-                return BadRequest(new { message = "Không thể xóa! Cuộc thi này đã có sinh viên nộp bài dự thi." });
+                return BadRequest(new { message = "Cannot be deleted! Students have already submitted entries to this contest." });
             }
 
             await _repo.DeleteCompetitionAsync(existingContest);
-            return Ok(new { message = "Xóa cuộc thi thành công!" });
+            return Ok(new { message = "Contest deleted successfully!" });
         }
     }
 }

@@ -31,5 +31,5 @@ public partial class HoSoNhanVien
 
     public virtual ICollection<HoiDongChamThi> HoiDongChamThis { get; set; } = new List<HoiDongChamThi>();
 
-    public virtual TaiKhoan? User { get; set; }
+    public virtual Taikhoan? User { get; set; }
 }

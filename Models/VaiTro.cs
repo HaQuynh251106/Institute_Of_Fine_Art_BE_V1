@@ -9,5 +9,5 @@ public partial class VaiTro
 
     public string RoleName { get; set; } = null!;
 
-    public virtual ICollection<TaiKhoan> TaiKhoans { get; set; } = new List<TaiKhoan>();
+    public virtual ICollection<Taikhoan> TaiKhoans { get; set; } = new List<Taikhoan>();
 }

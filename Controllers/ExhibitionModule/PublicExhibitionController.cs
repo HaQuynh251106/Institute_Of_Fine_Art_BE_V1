@@ -62,7 +62,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 
             if (artwork == null)
             {
-                return NotFound(new { message = "Không tìm thấy tác phẩm này." });
+                return NotFound(new { message = "This work could not be found." });
             }
             return Ok(artwork);
         }

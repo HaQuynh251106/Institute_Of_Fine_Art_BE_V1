@@ -27,7 +27,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
 
             if (token == null)
             {
-                return Unauthorized(new { message = "Tài khoản hoặc mật khẩu không chính xác!" });
+                return Unauthorized(new { message = "Incorrect account or password!" });
             }
 
             // 2. Lấy thông tin User 
@@ -66,8 +66,8 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
             // Truyền đủ 3 tham số theo logic BCrypt mới
             var success = await _userRepo.ChangePasswordAsync(request.UserId, request.OldPassword, request.NewPassword);
 
-            if (!success) return BadRequest(new { message = "Mật khẩu cũ không chính xác!" });
-            return Ok(new { message = "Đổi mật khẩu thành công!" });
+            if (!success) return BadRequest(new { message = "The old password is incorrect.!" });
+            return Ok(new { message = "Password changed successfully!" });
         }
 
         [HttpPut("admin-reset-password")]
@@ -76,7 +76,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
         public async Task<IActionResult> ResetPassword([FromBody] AdminResetPasswordDto request)
         {
             // Chức năng reset cho Admin mày nên viết hàm Reset riêng ko cần pass cũ trong Repo nhé
-            return Ok(new { message = "Đang xử lý reset cho Administrator..." });
+            return Ok(new { message = "Processing the administrator reset...." });
         }
     }
 }

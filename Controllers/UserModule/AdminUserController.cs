@@ -23,7 +23,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
             try
             {
                 var result = await _userRepo.CreateStudentAsync(request);
-                return Ok(new { message = "Tạo tài khoản học viên thành công!", userId = result.UserId });
+                return Ok(new { message = "Student account created successfully!", userId = result.UserId });
             }
             catch (Exception ex)
             {
@@ -45,9 +45,9 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
             var success = await _userRepo.UpdateStudentAsync(id, request);
             if (!success)
             {
-                return NotFound(new { message = "Không tìm thấy học viên để cập nhật." });
+                return NotFound(new { message = "No students were found to update." });
             }
-            return Ok(new { message = "Cập nhật thành công!" });
+            return Ok(new { message = "Updated successfully!" });
         }
 
         // DELETE: api/admin/students/5
@@ -57,15 +57,15 @@ namespace Institute_Of_Fine_Art_BE.Controllers.UserModule
             var success = await _userRepo.DeactivateStudentAsync(id);
             if (!success)
             {
-                return NotFound(new { message = "Không tìm thấy học viên." });
+                return NotFound(new { message = "No student found." });
             }
-            return Ok(new { message = "Đã vô hiệu hóa tài khoản học viên." });
+            return Ok(new { message = "Student account has been disabled.." });
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
             var student = await _userRepo.GetStudentByIdAsync(id);
-            if (student == null) return NotFound(new { message = "Không tìm thấy học viên." });
+            if (student == null) return NotFound(new { message = "No student found.." });
             return Ok(student);
         }
     }

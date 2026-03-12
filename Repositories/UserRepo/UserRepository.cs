@@ -14,7 +14,7 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
             _context = context;
         }
 
-        public async Task<TaiKhoan?> GetAccountByUsernameAsync(string username)
+        public async Task<Taikhoan?> GetAccountByUsernameAsync(string username)
         {
             return await _context.TaiKhoans
                 .Include(t => t.Role)
@@ -22,12 +22,12 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
         }
 
 
-        public async Task<TaiKhoan?> CreateStudentAsync(CreateStudentDto dto)
+        public async Task<Taikhoan?> CreateStudentAsync(CreateStudentDto dto)
         {
             var studentRole = await _context.VaiTros.FirstOrDefaultAsync(r => r.RoleName == "Student");
             if (studentRole == null) throw new Exception("Không tìm thấy Role Student.");
 
-            var newAccount = new TaiKhoan
+            var newAccount = new Taikhoan
             {
                 Username = dto.Username,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm mật khẩu
@@ -102,7 +102,7 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
             await _context.SaveChangesAsync();
             return true;
         }
-        public async Task<TaiKhoan?> CreateStaffAsync(CreateStaffDto dto)
+        public async Task<Taikhoan?> CreateStaffAsync(CreateStaffDto dto)
         {
             // 1. DÙNG TRANSACTION ĐỂ ĐẢM BẢO "ĐƯỢC ĂN CẢ, NGÃ VỀ KHÔNG"
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -116,7 +116,7 @@ namespace Institute_Of_Fine_Art_BE.Repositories.UserRepo
                 if (staffRole == null) throw new Exception("Không tìm thấy Role Staff trong DB.");
 
                 // 3. TẠO TÀI KHOẢN TRƯỚC
-                var newAccount = new TaiKhoan
+                var newAccount = new Taikhoan
                 {
                     Username = dto.Username,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Băm chuẩn BCrypt

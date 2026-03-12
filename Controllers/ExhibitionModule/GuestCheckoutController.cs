@@ -27,13 +27,13 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 
             // TODO: Ở bài thực tế, bạn sẽ lấy Tên tranh và Giá tiền từ DB ra để gửi mail.
             // Tạm thời để test xem mail có bay không, mình sẽ fix cứng tên tranh.
-            string tenTranh = "Tác phẩm nghệ thuật mã số " + dto.ExhibitionSubmissionId;
+            string tenTranh = "Artwork code number " + dto.ExhibitionSubmissionId;
             decimal giaTien = 500000;
 
             // GỌI HÀM BẮN EMAIL TỰ ĐỘNG NGAY LẬP TỨC
             await _emailService.SendInvoiceEmailAsync(dto.Email, dto.FullName, tenTranh, giaTien);
 
-            return Ok(new { message = "Chúc mừng! Bạn đã mua tác phẩm thành công. Vui lòng kiểm tra Email để xem hóa đơn." });
+            return Ok(new { message = "Congratulations! You have successfully purchased the artwork. Please check your email for the invoice." });
         }
     }
 }

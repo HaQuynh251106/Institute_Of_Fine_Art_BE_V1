@@ -47,7 +47,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
             // Lấy StaffId chuẩn từ Token (bảo mật tuyệt đối, đéo cần React gửi lên)
             var currentStaffId = await GetCurrentExaminerIdAsync();
             if (currentStaffId == null)
-                return Unauthorized("Không xác định được danh tính giám khảo.");
+                return Unauthorized("The identity of the judge is unknown.");
 
             // 🛑 SỬA CHỖ NÀY: Gán vào biến StaffId để thằng Repository nó nhận diện được!
             dto.StaffId = currentStaffId.Value;
@@ -55,7 +55,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
             // Kiểm tra điểm số
             if (dto.Score < 0 || dto.Score > 10) // Lưu ý: Nếu thang điểm 10 thì sửa lại 100 thành 10 nhé
             {
-                return BadRequest(new { message = "Điểm số phải nằm trong khoảng từ 0 đến 10." });
+                return BadRequest(new { message = "The score must be between 0 and 10." });
             }
 
             // Đẩy xuống Repo xử lý
@@ -66,7 +66,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
                 return BadRequest(new { message = errorMessage });
             }
 
-            return Ok(new { message = "Đã lưu bảng chấm điểm thành công!" });
+            return Ok(new { message = "Score sheet saved successfully!" });
         }
     }
 }

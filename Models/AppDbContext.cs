@@ -36,7 +36,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<TacPhamTrienLam> TacPhamTrienLams { get; set; }
 
-    public virtual DbSet<TaiKhoan> TaiKhoans { get; set; }
+    public virtual DbSet<Taikhoan> TaiKhoans { get; set; }
 
     public virtual DbSet<TrienLam> TrienLams { get; set; }
 
@@ -260,7 +260,7 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("FK__TacPhamTr__Submi__3E52440B");
         });
 
-        modelBuilder.Entity<TaiKhoan>(entity =>
+        modelBuilder.Entity<Taikhoan>(entity =>
         {
             entity.HasKey(e => e.UserId).HasName("PK__TaiKhoan__1788CC4C4F6F2C5D");
 
