@@ -6,6 +6,8 @@ namespace Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo
     {
         // Hàm này trả về string để báo lỗi (nếu có), hoặc trả về null nếu thành công
         Task<string?> ProcessCheckoutAsync(CheckoutFormDTO dto);
-        Task<IEnumerable<SaleTransactionDTO>> GetSaleTransactionsAsync();
+        Task<IEnumerable<SaleOverviewDTO>> GetSalesOverviewAsync();
+        Task<bool> UpdatePaymentStatusAsync(int id, bool status);
+
     }
 }

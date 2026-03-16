@@ -19,6 +19,22 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             _repo = repo;
         }
 
+        // BỔ SUNG LÚC 3H SÁNG: LẤY DANH SÁCH TRIỂN LÃM ĐỂ HIỂN THỊ LÊN BẢNG
+        [HttpGet]
+        public async Task<IActionResult> GetAllExhibitions()
+        {
+            try
+            {
+                // Gọi hàm lấy danh sách từ Repository của mày
+                var data = await _repo.GetAllExhibitionsAsync();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Lỗi load danh sách triển lãm: " + ex.Message });
+            }
+        }
+
         // 1. TẠO MỚI TRIỂN LÃM
         [HttpPost]
         public async Task<IActionResult> CreateExhibition([FromBody] ExhibitionCreateDTO dto)

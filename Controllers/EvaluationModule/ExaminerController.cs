@@ -1,25 +1,28 @@
-﻿using System.Security.Claims;
-using Institute_Of_Fine_Art_BE.DTOs.EvaluationDTOs;
+﻿using Institute_Of_Fine_Art_BE.DTOs.EvaluationDTOs;
+using Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo;
 using Institute_Of_Fine_Art_BE.Repositories.EvaluationRepo;
 using Institute_Of_Fine_Art_BE.Repositories.UserRepo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
 {
     [Route("api/examiner")]
     [ApiController]
-    [Authorize(Roles = "Staff")]
+    [Authorize(Roles = "Staff,Manager")]
  
     public class ExaminerController : ControllerBase
     {
         private readonly IEvaluationRepository _repo;
-        private readonly IUserRepository _userRepo; 
+        private readonly IUserRepository _userRepo;
+        private readonly ICompetitionRepository _compRepo;
 
-        public ExaminerController(IEvaluationRepository repo, IUserRepository userRepo)
+        public ExaminerController(IEvaluationRepository repo, IUserRepository userRepo, ICompetitionRepository compRepo)
         {
             _repo = repo;
             _userRepo = userRepo;
+            _compRepo = compRepo;
         }
 
         // ĐÃ SỬA: Lấy UserId từ Token, sau đó gọi Repo tìm StaffId
@@ -40,12 +43,20 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
             var data = await _repo.GetSubmissionsByContestAsync(contestId);
             return Ok(data);
         }
-
+        
         [HttpPost("evaluations")]
+        [Authorize(Roles = "Staff")]
         public async Task<IActionResult> SubmitEvaluation([FromBody] EvaluationCreateDTO dto)
         {
             // Lấy StaffId chuẩn từ Token (bảo mật tuyệt đối, đéo cần React gửi lên)
             var currentStaffId = await GetCurrentExaminerIdAsync();
+            var contest = await _compRepo.GetCompetitionByIdAsync(dto.ContestId);
+
+            // 2. Kiểm tra nếu cuộc thi đã kết thúc
+            if (contest != null && contest.EndDate < DateTime.Now)
+            {
+                return BadRequest(new { message = "Competition has ended. Evaluations cannot be modified!" });
+            }
             if (currentStaffId == null)
                 return Unauthorized("The identity of the judge is unknown.");
 
