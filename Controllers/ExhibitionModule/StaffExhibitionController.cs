@@ -8,8 +8,8 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 {
     [Route("api/staff/exhibitions")]
     [ApiController]
-
-    [Authorize(Roles = "Manager")]
+    // 🛑 Mở cửa cho cả Manager (3), Staff (2) và Admin (4). Bắt cả chữ lẫn số!
+    [Authorize(Roles = "Manager,3,Staff,2,Administrator,4")]
     public class StaffExhibitionController : ControllerBase
     {
         private readonly IExhibitionRepository _repo;
@@ -19,13 +19,12 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             _repo = repo;
         }
 
-        // BỔ SUNG LÚC 3H SÁNG: LẤY DANH SÁCH TRIỂN LÃM ĐỂ HIỂN THỊ LÊN BẢNG
+        // 1. LẤY DANH SÁCH TRIỂN LÃM ĐỂ HIỂN THỊ LÊN BẢNG
         [HttpGet]
         public async Task<IActionResult> GetAllExhibitions()
         {
             try
             {
-                // Gọi hàm lấy danh sách từ Repository của mày
                 var data = await _repo.GetAllExhibitionsAsync();
                 return Ok(data);
             }
@@ -35,7 +34,37 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             }
         }
 
-        // 1. TẠO MỚI TRIỂN LÃM
+        // 2. LẤY DANH SÁCH TRANH TRONG 1 TRIỂN LÃM
+        [HttpGet("{exhibitionId}/artworks")]
+        public async Task<IActionResult> GetArtworksByExhibition(int exhibitionId)
+        {
+            try
+            {
+                var data = await _repo.GetArtworksByExhibitionIdAsync(exhibitionId);
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Lỗi load danh sách tranh: " + ex.Message });
+            }
+        }
+
+        // 3. LẤY TOP 10 TRANH XUẤT SẮC NHẤT
+        [HttpGet("top10")]
+        public async Task<IActionResult> GetTop10BestArtworks()
+        {
+            try
+            {
+                var data = await _repo.GetTop10BestArtworksAsync();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Lỗi load top tranh: " + ex.Message });
+            }
+        }
+
+        // 4. TẠO MỚI TRIỂN LÃM
         [HttpPost]
         public async Task<IActionResult> CreateExhibition([FromBody] ExhibitionCreateDTO dto)
         {
@@ -57,7 +86,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             return Ok(new { message = "Make the exhibition a success!", exhibitionId = newExhibition.ExhibitionId });
         }
 
-        // 2. CẬP NHẬT TRIỂN LÃM
+        // 5. CẬP NHẬT TRIỂN LÃM
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateExhibition(int id, [FromBody] ExhibitionCreateDTO dto)
         {
@@ -79,7 +108,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
             return Ok(new { message = "Exhibition update successful!" });
         }
 
-        // 3. XÓA TRIỂN LÃM
+        // 6. XÓA TRIỂN LÃM
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteExhibition(int id)
         {
@@ -91,7 +120,8 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 
             return Ok(new { message = "Exhibition removed successfully!" });
         }
-        // API ĐƯA TRANH LÊN KỆ TRƯNG BÀY
+
+        // 7. API ĐƯA TRANH LÊN KỆ TRƯNG BÀY
         [HttpPost("artworks")]
         public async Task<IActionResult> AddArtworkToExhibition([FromBody] ExhibitionArtworkCreateDTO dto)
         {
@@ -109,7 +139,8 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
 
             return Ok(new { message = "The artwork has been successfully placed on display!" });
         }
-        // API GỠ TÁC PHẨM KHỎI KỆ TRƯNG BÀY
+
+        // 8. API GỠ TÁC PHẨM KHỎI KỆ TRƯNG BÀY
         [HttpDelete("artworks/{exhibitionSubmissionId}")]
         public async Task<IActionResult> RemoveArtwork(int exhibitionSubmissionId)
         {
