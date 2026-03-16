@@ -10,7 +10,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 {
     [Route("api/staff/competitions")]
     [ApiController]
-    [Authorize(Roles = "Staff,Manager,Administrator")]
+    [Authorize(Roles = "Staff,Manager")]
     public class StaffCompetitionController : ControllerBase
     {
         private readonly ICompetitionRepository _repo;
@@ -42,6 +42,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         }
 
         [HttpPost]
+        [Authorize(Roles = "Staff")]
         public async Task<IActionResult> CreateCompetition([FromBody] CompetitionCreateDTO dto)
         {
             // 1. Lấy thông tin người đang tạo cuộc thi
@@ -72,6 +73,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Staff")]
         public async Task<IActionResult> UpdateCompetition(int id, [FromBody] CompetitionCreateDTO dto)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);
@@ -94,6 +96,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Staff")]
         public async Task<IActionResult> DeleteCompetition(int id)
         {
             var existingContest = await _repo.GetCompetitionByIdAsync(id);

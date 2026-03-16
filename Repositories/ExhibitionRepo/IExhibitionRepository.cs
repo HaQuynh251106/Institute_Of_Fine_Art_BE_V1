@@ -15,5 +15,6 @@ namespace Institute_Of_Fine_Art_BE.Repositories.ExhibitionRepo
         Task<string?> RemoveArtworkFromExhibitionAsync(int exhibitionSubmissionId);
         Task<List<ExhibitionArtworkDTO>> GetTop10BestArtworksAsync();
         Task<ExhibitionArtworkDTO> GetArtworkDetailAsync(int submissionId);
+        Task<IEnumerable<PublicExhibitionDTO>> GetAllExhibitionsAsync();
     }
 }

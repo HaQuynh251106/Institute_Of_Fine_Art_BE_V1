@@ -1,7 +1,8 @@
 ﻿using Institute_Of_Fine_Art_BE.DTOs.CompetitionDTOs;
+using Institute_Of_Fine_Art_BE.DTOs.EvaluationDTOs;
+using Institute_Of_Fine_Art_BE.DTOs.UserDTOs;
 using Institute_Of_Fine_Art_BE.Models;
 using Microsoft.EntityFrameworkCore;
-using Institute_Of_Fine_Art_BE.DTOs.UserDTOs;
 
 namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
 {
@@ -88,6 +89,28 @@ namespace Institute_Of_Fine_Art_BE.Repositories.CompetitionRepo
                     Quotation = b.Quotation,
                     Story = b.Story,
                     Poem = b.Poem
+                })
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<StaffGradingHistoryDTO>> GetStaffGradingHistoryAsync(int staffId)
+        {
+            return await _context.DanhGia
+                .Include(d => d.Submission)
+                    .ThenInclude(s => s.Contest)
+                .Include(d => d.Submission)
+                    .ThenInclude(s => s.Student)
+                .Where(d => d.StaffId == staffId)
+                .OrderByDescending(d => d.EvaluationDate)
+                .Select(d => new StaffGradingHistoryDTO
+                {
+                    SubmissionId = d.SubmissionId ?? 0,
+                    StudentName = d.Submission.Student.FullName,
+                    ContestName = d.Submission.Contest.ContestName,
+                    ImagePath = d.Submission.ImagePath,
+                    Score = d.Score ?? 0,
+                    Mark = d.Mark,
+                    Description = d.Submission.Description,
+                    EvaluationDate = d.EvaluationDate ?? DateTime.Now
                 })
                 .ToListAsync();
         }

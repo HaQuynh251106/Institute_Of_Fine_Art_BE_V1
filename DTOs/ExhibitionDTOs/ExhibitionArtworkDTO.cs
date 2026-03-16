@@ -15,5 +15,6 @@
         // Dữ liệu tiền bạc và trạng thái
         public decimal Price { get; set; }
         public bool IsSold { get; set; }
+        public decimal Score { get; internal set; }
     }
 }

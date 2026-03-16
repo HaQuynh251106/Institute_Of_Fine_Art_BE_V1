@@ -30,5 +30,20 @@ namespace Institute_Of_Fine_Art_BE.Controllers.CompetitionModule
 
             return Ok(data);
         }
+        [HttpGet("history/{staffId}")]
+        public async Task<IActionResult> GetGradingHistory(int staffId)
+        {
+            try
+            {
+                var history = await _repo.GetStaffGradingHistoryAsync(staffId);
+
+                // Trả về 200 OK kèm dữ liệu
+                return Ok(history);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = "Lỗi khi lấy lịch sử: " + ex.Message });
+            }
+        }
     }
 }
