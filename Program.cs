@@ -68,13 +68,19 @@ namespace Institute_Of_Fine_Art_BE
             });
 
             // ================= 4. CORS CONFIGURATION =================
+            // ================= 4. CORS CONFIGURATION (CẬP NHẬT) =================
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp", policy =>
                 {
-                    policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
-                          .AllowAnyHeader()
-                          .AllowAnyMethod();
+                    policy.WithOrigins(
+                            "http://localhost:3000",
+                            "http://localhost:5173",
+                            "https://calm-cliff-00a968d00.4.azurestaticapps.net" // Thêm link Frontend Azure của bạn vào đây
+                        )
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials(); // Thêm dòng này nếu bạn dùng Cookie/Auth phức tạp
                 });
             });
 
