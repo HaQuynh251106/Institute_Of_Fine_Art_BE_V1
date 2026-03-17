@@ -5,7 +5,7 @@ namespace Institute_Of_Fine_Art_BE.Controllers.EvaluationModule
 {
     [Route("api/staff/prizes")]
     [ApiController]
-    [Authorize(Roles = "Staff, Administrator")]
+    [Authorize(Roles = "Staff,Administrator")]
     public class StaffAwardController : ControllerBase
     {
         private readonly IAwardRepository _repo;

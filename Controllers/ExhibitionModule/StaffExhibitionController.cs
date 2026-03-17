@@ -50,17 +50,22 @@ namespace Institute_Of_Fine_Art_BE.Controllers.ExhibitionModule
         }
 
         // 3. LẤY TOP 10 TRANH XUẤT SẮC NHẤT
-        [HttpGet("top10")]
-        public async Task<IActionResult> GetTop10BestArtworks()
+        [HttpGet("top-artworks")]
+        public async Task<IActionResult> GetTopArtworks()
         {
             try
             {
+                // Gọi sang hàm Repository của mày
                 var data = await _repo.GetTop10BestArtworksAsync();
+
+                // Nếu rỗng thì trả về mảng rỗng thay vì lỗi
+                if (data == null) return Ok(new List<ExhibitionArtworkDTO>());
+
                 return Ok(data);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Lỗi load top tranh: " + ex.Message });
+                return BadRequest(new { message = "Lỗi khi lấy danh sách tác phẩm: " + ex.Message });
             }
         }
 
